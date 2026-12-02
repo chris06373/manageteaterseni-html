@@ -1,914 +1,844 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manajemen Asset IT & GA</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- SheetJS (xlsx) untuk Export Excel -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- Google Font Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        [x-cloak] { display: none !important; }
-    </style>
-</head>
-<body class="bg-gray-50 text-gray-800 antialiased" x-data="assetApp()" x-init="initApp()">
-
-    <!-- Custom Notification Toast -->
-    <div x-show="toast.show" x-transition x-cloak
-         class="fixed top-4 right-4 left-4 sm:left-auto z-50 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center space-x-2"
-         :class="toast.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'">
-        <i :class="toast.type === 'success' ? 'fa-solid fa-circle-check text-emerald-500' : 'fa-solid fa-circle-exclamation text-rose-500'"></i>
-        <span x-text="toast.message"></span>
-    </div>
-
-    <div class="min-h-screen flex flex-col">
-        <!-- Header -->
-        <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
-            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
-                <!-- Title & Icon -->
-                <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white font-bold shadow-md shrink-0 transition-colors"
-                         :class="activeModule === 'IT' ? 'bg-indigo-600 shadow-indigo-200' : 'bg-teal-600 shadow-teal-200'">
-                        <i class="fa-solid" :class="activeModule === 'IT' ? 'fa-server' : 'fa-building'"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <h1 class="text-sm sm:text-lg font-bold text-gray-900 leading-tight truncate">
-                            <span x-text="activeModule === 'IT' ? 'IT Asset Manager' : 'GA Asset Manager'"></span>
-                        </h1>
-                        <p class="text-[11px] sm:text-xs text-gray-500 truncate hidden sm:block">Pencatatan, Tracking & Histori Inventaris</p>
-                    </div>
-                </div>
-
-                <!-- Module Switcher (IT / GA) -->
-                <div class="flex items-center bg-gray-100 p-1 rounded-xl border border-gray-200 shrink-0">
-                    <button type="button" @click="switchModule('IT')"
-                            :class="activeModule === 'IT' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
-                            class="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center space-x-1">
-                        <i class="fa-solid fa-laptop-code"></i>
-                        <span>IT</span>
-                    </button>
-                    <button type="button" @click="switchModule('GA')"
-                            :class="activeModule === 'GA' ? 'bg-teal-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
-                            class="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center space-x-1">
-                        <i class="fa-solid fa-couch"></i>
-                        <span>GA</span>
-                    </button>
-                </div>
-
-                <!-- Navigation Tabs (Tablet & Desktop) -->
-                <nav class="hidden lg:flex space-x-1 bg-gray-100 p-1 rounded-xl">
-                    <button type="button" @click="currentTab = 'assets'"
-                            :class="currentTab === 'assets' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600 hover:text-gray-900'"
-                            class="px-3.5 py-2 text-xs xl:text-sm font-medium rounded-lg transition-all">
-                        <i class="fa-solid fa-laptop mr-1.5"></i>Daftar Asset
-                    </button>
-                    <button type="button" @click="currentTab = 'transfer'"
-                            :class="currentTab === 'transfer' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600 hover:text-gray-900'"
-                            class="px-3.5 py-2 text-xs xl:text-sm font-medium rounded-lg transition-all">
-                        <i class="fa-solid fa-right-left mr-1.5"></i>Perpindahan
-                    </button>
-                    <button type="button" @click="currentTab = 'return'"
-                            :class="currentTab === 'return' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600 hover:text-gray-900'"
-                            class="px-3.5 py-2 text-xs xl:text-sm font-medium rounded-lg transition-all">
-                        <i class="fa-solid fa-rotate-left mr-1.5"></i>Pengembalian
-                    </button>
-                    <button type="button" @click="currentTab = 'history'"
-                            :class="currentTab === 'history' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600 hover:text-gray-900'"
-                            class="px-3.5 py-2 text-xs xl:text-sm font-medium rounded-lg transition-all">
-                        <i class="fa-solid fa-clock-rotate-left mr-1.5"></i>Histori Aktivitas
-                    </button>
-                </nav>
-
-                <!-- Quick Action Buttons -->
-                <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
-                    <button type="button" @click="clearStorage()"
-                            title="Hapus seluruh data localStorage"
-                            class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center space-x-1.5">
-                        <i class="fa-solid fa-database"></i>
-                        <span class="hidden md:inline">Clear Storage</span>
-                    </button>
-                    <button type="button" @click="openAssetModal()"
-                            :class="activeModule === 'IT' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-teal-600 hover:bg-teal-700'"
-                            class="text-white px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium shadow-sm transition-all flex items-center space-x-1.5 sm:space-x-2">
-                        <i class="fa-solid fa-plus"></i>
-                        <span class="hidden sm:inline">Tambah Asset</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Mobile & Tablet Tab Nav (< lg) -->
-            <div class="flex lg:hidden bg-gray-100 p-1 border-t border-gray-200 overflow-x-auto gap-1">
-                <button type="button" @click="currentTab = 'assets'"
-                        :class="currentTab === 'assets' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'"
-                        class="flex-1 py-2 text-xs font-medium rounded-lg whitespace-nowrap px-3 transition-all">
-                    <i class="fa-solid fa-laptop mr-1"></i>Daftar Asset
-                </button>
-                <button type="button" @click="currentTab = 'transfer'"
-                        :class="currentTab === 'transfer' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'"
-                        class="flex-1 py-2 text-xs font-medium rounded-lg whitespace-nowrap px-3 transition-all">
-                    <i class="fa-solid fa-right-left mr-1"></i>Perpindahan
-                </button>
-                <button type="button" @click="currentTab = 'return'"
-                        :class="currentTab === 'return' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'"
-                        class="flex-1 py-2 text-xs font-medium rounded-lg whitespace-nowrap px-3 transition-all">
-                    <i class="fa-solid fa-rotate-left mr-1"></i>Pengembalian
-                </button>
-                <button type="button" @click="currentTab = 'history'"
-                        :class="currentTab === 'history' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'"
-                        class="flex-1 py-2 text-xs font-medium rounded-lg whitespace-nowrap px-3 transition-all">
-                    <i class="fa-solid fa-clock-rotate-left mr-1"></i>Histori
-                </button>
-            </div>
-        </header>
-
-        <!-- Main Content Area -->
-        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
-
-            <!-- TAB 1: DAFTAR ASSET -->
-            <div x-show="currentTab === 'assets'" class="space-y-4 sm:space-y-6">
-                <!-- Summary Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Asset <span x-text="activeModule"></span></p>
-                            <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1" x-text="currentAssets.length">0</h3>
-                        </div>
-                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0"
-                             :class="activeModule === 'IT' ? 'bg-indigo-50 text-indigo-600' : 'bg-teal-50 text-teal-600'">
-                            <i class="fa-solid fa-boxes-stacked text-lg sm:text-xl"></i>
-                        </div>
-                    </div>
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Asset Digunakan</p>
-                            <h3 class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1" x-text="currentAssets.filter(a => a.status === 'Digunakan').length">0</h3>
-                        </div>
-                        <div class="w-11 h-11 sm:w-12 sm:h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 shrink-0">
-                            <i class="fa-solid fa-circle-check text-lg sm:text-xl"></i>
-                        </div>
-                    </div>
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Tersedia di Gudang</p>
-                            <h3 class="text-xl sm:text-2xl font-bold text-blue-600 mt-1" x-text="currentAssets.filter(a => a.status === 'Tersedia').length">0</h3>
-                        </div>
-                        <div class="w-11 h-11 sm:w-12 sm:h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 shrink-0">
-                            <i class="fa-solid fa-warehouse text-lg sm:text-xl"></i>
-                        </div>
-                    </div>
-                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Perbaikan / Rusak</p>
-                            <h3 class="text-xl sm:text-2xl font-bold text-amber-600 mt-1" x-text="currentAssets.filter(a => a.status === 'Perbaikan' || a.status === 'Rusak').length">0</h3>
-                        </div>
-                        <div class="w-11 h-11 sm:w-12 sm:h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 shrink-0">
-                            <i class="fa-solid fa-triangle-exclamation text-lg sm:text-xl"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Controls & Filter Toolbar -->
-                <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-gray-200 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 flex-1">
-                        <!-- Search Bar -->
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
-                                <i class="fa-solid fa-magnifying-glass text-xs sm:text-sm"></i>
-                            </span>
-                            <input type="text" x-model="searchQuery" @input="currentPage = 1"
-                                   placeholder="Cari nama, barcode, PJ..."
-                                   class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
-                        </div>
-                        <!-- Filter Kategori per Modul -->
-                        <select x-model="filterCategory" @change="currentPage = 1"
-                                class="w-full px-3 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="">Semua Kategori <span x-text="activeModule"></span></option>
-                            <template x-for="cat in moduleCategories[activeModule]" :key="cat">
-                                <option :value="cat" x-text="cat"></option>
-                            </template>
-                        </select>
-                        <!-- Filter Status -->
-                        <select x-model="filterStatus" @change="currentPage = 1"
-                                class="w-full px-3 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="">Semua Status</option>
-                            <option value="Tersedia">Tersedia</option>
-                            <option value="Digunakan">Digunakan</option>
-                            <option value="Perbaikan">Perbaikan</option>
-                            <option value="Rusak">Rusak</option>
-                        </select>
-                    </div>
-
-                    <!-- Export Buttons -->
-                    <div class="flex items-center space-x-2 justify-end shrink-0">
-                        <button type="button" @click="exportToExcel()"
-                                class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center space-x-2 shadow-sm">
-                            <i class="fa-solid fa-file-excel"></i>
-                            <span>Excel <span x-text="activeModule"></span></span>
-                        </button>
-                        <button type="button" @click="exportToPDF()"
-                                class="flex-1 sm:flex-initial bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center space-x-2 shadow-sm">
-                            <i class="fa-solid fa-file-pdf"></i>
-                            <span>PDF / Print</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Data Table -->
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                    <th class="px-4 sm:px-6 py-3">Barcode / Kode</th>
-                                    <th class="px-4 sm:px-6 py-3">Nama Asset</th>
-                                    <th class="px-4 sm:px-6 py-3">Kategori</th>
-                                    <th class="px-4 sm:px-6 py-3">Kondisi</th>
-                                    <th class="px-4 sm:px-6 py-3">Lokasi</th>
-                                    <th class="px-4 sm:px-6 py-3">Penanggung Jawab</th>
-                                    <th class="px-4 sm:px-6 py-3">Status</th>
-                                    <th class="px-4 sm:px-6 py-3 text-right">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-200 text-xs sm:text-sm">
-                                <template x-for="asset in paginatedAssets" :key="asset.id">
-                                    <tr class="hover:bg-gray-50 transition-colors">
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap font-mono text-xs font-semibold"
-                                            :class="activeModule === 'IT' ? 'text-indigo-600' : 'text-teal-600'"
-                                            x-text="asset.code"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap font-medium text-gray-900" x-text="asset.name"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap text-gray-600" x-text="asset.category"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
-                                            <span class="px-2.5 py-1 text-xs rounded-full font-medium"
-                                                  :class="{
-                                                      'bg-emerald-100 text-emerald-800': asset.condition === 'Baik',
-                                                      'bg-amber-100 text-amber-800': asset.condition === 'Perlu Servis',
-                                                      'bg-rose-100 text-rose-800': asset.condition === 'Rusak'
-                                                  }" x-text="asset.condition"></span>
-                                        </td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap text-gray-600" x-text="asset.location"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap text-gray-600" x-text="asset.holder"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
-                                            <span class="px-2.5 py-1 text-xs rounded-full font-medium"
-                                                  :class="{
-                                                      'bg-blue-100 text-blue-800': asset.status === 'Tersedia',
-                                                      'bg-emerald-100 text-emerald-800': asset.status === 'Digunakan',
-                                                      'bg-amber-100 text-amber-800': asset.status === 'Perbaikan',
-                                                      'bg-rose-100 text-rose-800': asset.status === 'Rusak'
-                                                  }" x-text="asset.status"></span>
-                                        </td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap text-right space-x-1 sm:space-x-2">
-                                            <button type="button" @click="editAsset(asset)" class="text-indigo-600 hover:text-indigo-900 p-1 rounded-lg hover:bg-indigo-50 transition-colors" title="Edit">
-                                                <i class="fa-solid fa-pen-to-square"></i>
-                                            </button>
-                                            <button type="button" @click="deleteAsset(asset.id)" class="text-rose-600 hover:text-rose-900 p-1 rounded-lg hover:bg-rose-50 transition-colors" title="Hapus">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </template>
-                                <template x-if="paginatedAssets.length === 0">
-                                    <tr>
-                                        <td colspan="8" class="px-6 py-12 text-center text-gray-400">
-                                            <i class="fa-solid fa-folder-open text-3xl sm:text-4xl mb-2"></i>
-                                            <p>Belum ada data asset <span x-text="activeModule"></span>. Klik "Tambah Asset" untuk memulai.</p>
-                                        </td>
-                                    </tr>
-                                </template>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Pagination (First, Prev, Next, Last) -->
-                    <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
-                        <div class="text-xs sm:text-sm text-gray-500 text-center sm:text-left">
-                            Menampilkan <span class="font-medium" x-text="filteredAssets.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0"></span>
-                            sampai <span class="font-medium" x-text="Math.min(currentPage * itemsPerPage, filteredAssets.length)"></span>
-                            dari <span class="font-medium" x-text="filteredAssets.length"></span> data asset
-                        </div>
-                        <div class="flex flex-wrap items-center justify-center gap-1">
-                            <button type="button" @click="firstPage()" :disabled="currentPage === 1" class="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
-                                <i class="fa-solid fa-angles-left mr-1"></i> First
-                            </button>
-                            <button type="button" @click="prevPage()" :disabled="currentPage === 1" class="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
-                                <i class="fa-solid fa-angle-left mr-1"></i> Prev
-                            </button>
-                            <span class="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-200 rounded-lg" x-text="currentPage + ' / ' + (totalPages || 1)"></span>
-                            <button type="button" @click="nextPage()" :disabled="currentPage >= totalPages || totalPages === 0" class="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
-                                Next <i class="fa-solid fa-angle-right ml-1"></i>
-                            </button>
-                            <button type="button" @click="lastPage()" :disabled="currentPage >= totalPages || totalPages === 0" class="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
-                                Last <i class="fa-solid fa-angles-right ml-1"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 2: PERPINDAHAN ASSET -->
-            <div x-show="currentTab === 'transfer'" class="max-w-2xl mx-auto space-y-6">
-                <div class="bg-white p-5 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
-                    <div class="flex items-center space-x-3 mb-6">
-                        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold"
-                             :class="activeModule === 'IT' ? 'bg-indigo-50 text-indigo-600' : 'bg-teal-50 text-teal-600'">
-                            <i class="fa-solid fa-right-left"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-base sm:text-lg font-bold text-gray-900">Formulir Perpindahan Asset <span x-text="activeModule"></span></h2>
-                            <p class="text-xs text-gray-500">Pindahkan lokasi atau ganti penanggung jawab asset <span x-text="activeModule"></span></p>
-                        </div>
-                    </div>
-
-                    <form @submit.prevent="submitTransfer" class="space-y-4">
-                        <div>
-                            <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Pilih Asset</label>
-                            <select x-model="transferForm.assetId" @change="onTransferAssetSelect" required class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                                <option value="">-- Pilih Asset <span x-text="activeModule"></span> --</option>
-                                <template x-for="asset in currentAssets" :key="asset.id">
-                                    <option :value="asset.id" x-text="asset.code + ' - ' + asset.name + ' (Lokasi: ' + asset.location + ')'"></option>
-                                </template>
-                            </select>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Lokasi Asal</label>
-                                <input type="text" x-model="transferForm.oldLocation" disabled class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-100 border border-gray-300 rounded-xl text-gray-500 cursor-not-allowed">
-                            </div>
-                            <div>
-                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Lokasi Tujuan Baru</label>
-                                <input type="text" x-model="transferForm.newLocation" required :placeholder="activeModule === 'IT' ? 'cth: Ruang Server Lt. 3' : 'cth: Ruang Rapat Lt. 2'" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Penanggung Jawab Lama</label>
-                                <input type="text" x-model="transferForm.oldHolder" disabled class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-100 border border-gray-300 rounded-xl text-gray-500 cursor-not-allowed">
-                            </div>
-                            <div>
-                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Penanggung Jawab Baru</label>
-                                <input type="text" x-model="transferForm.newHolder" required placeholder="cth: Budi Santoso" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Catatan / Alasan Perpindahan</label>
-                            <textarea x-model="transferForm.notes" rows="3" placeholder="cth: Mutasi divisi atau peremajaan ruangan..." class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"></textarea>
-                        </div>
-                        <div class="pt-2 flex justify-end">
-                            <button type="submit"
-                                    :class="activeModule === 'IT' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-teal-600 hover:bg-teal-700'"
-                                    class="w-full sm:w-auto text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-sm transition-all flex items-center justify-center space-x-2">
-                                <i class="fa-solid fa-paper-plane"></i>
-                                <span>Proses Perpindahan</span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- TAB 3: PENGEMBALIAN ASSET -->
-            <div x-show="currentTab === 'return'" class="max-w-2xl mx-auto space-y-6">
-                <div class="bg-white p-5 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
-                    <div class="flex items-center space-x-3 mb-6">
-                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-                            <i class="fa-solid fa-rotate-left"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-base sm:text-lg font-bold text-gray-900">Formulir Pengembalian Asset <span x-text="activeModule"></span></h2>
-                            <p class="text-xs text-gray-500">Kembalikan asset dari peminjam ke inventaris pusat / gudang <span x-text="activeModule"></span></p>
-                        </div>
-                    </div>
-
-                    <form @submit.prevent="submitReturn" class="space-y-4">
-                        <div>
-                            <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Pilih Asset yang Dikembalikan</label>
-                            <select x-model="returnForm.assetId" @change="onReturnAssetSelect" required class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                                <option value="">-- Pilih Asset --</option>
-                                <template x-for="asset in currentAssets.filter(a => a.status === 'Digunakan')" :key="asset.id">
-                                    <option :value="asset.id" x-text="asset.code + ' - ' + asset.name + ' (Peminjam: ' + asset.holder + ')'"></option>
-                                </template>
-                            </select>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Peminjam / PJ Saat Ini</label>
-                                <input type="text" x-model="returnForm.currentHolder" disabled class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-100 border border-gray-300 rounded-xl text-gray-500 cursor-not-allowed">
-                            </div>
-                            <div>
-                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Kondisi Saat Kembali</label>
-                                <select x-model="returnForm.condition" required class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                                    <option value="Baik">Baik (Normal)</option>
-                                    <option value="Perlu Servis">Perlu Servis / Ringan</option>
-                                    <option value="Rusak">Rusak</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Catatan Pengembalian</label>
-                            <textarea x-model="returnForm.notes" rows="3" placeholder="cth: Selesai proyek, perlengkapan lengkap..." class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"></textarea>
-                        </div>
-                        <div class="pt-2 flex justify-end">
-                            <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-sm transition-all flex items-center justify-center space-x-2">
-                                <i class="fa-solid fa-check"></i>
-                                <span>Konfirmasi Pengembalian</span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- TAB 4: HISTORI ASSET -->
-            <div x-show="currentTab === 'history'" class="space-y-4 sm:space-y-6">
-                <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-sm sm:text-base font-bold text-gray-900">Log Histori & Aktivitas Asset <span x-text="activeModule"></span></h2>
-                        <p class="text-xs text-gray-500">Rekam jejak seluruh penambahan, perpindahan, dan pengembalian asset <span x-text="activeModule"></span></p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" @click="exportHistoryToExcel()" class="text-xs text-emerald-700 hover:text-emerald-900 font-medium px-3 py-1.5 bg-emerald-50 rounded-lg border border-emerald-200 transition-colors">
-                            <i class="fa-solid fa-file-excel mr-1"></i> Excel Histori
-                        </button>
-                        <button type="button" @click="clearHistory()" class="text-xs text-rose-600 hover:text-rose-800 font-medium px-3 py-1.5 bg-rose-50 rounded-lg border border-rose-200 transition-colors">
-                            <i class="fa-solid fa-trash-can mr-1"></i> Bersihkan Log
-                        </button>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                    <th class="px-4 sm:px-6 py-3">Waktu</th>
-                                    <th class="px-4 sm:px-6 py-3">Tipe Aktivitas</th>
-                                    <th class="px-4 sm:px-6 py-3">Kode / Asset</th>
-                                    <th class="px-4 sm:px-6 py-3">Keterangan / Detail</th>
-                                    <th class="px-4 sm:px-6 py-3">Catatan</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-200 text-xs sm:text-sm">
-                                <template x-for="log in currentHistories" :key="log.id">
-                                    <tr class="hover:bg-gray-50 transition-colors">
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap text-xs text-gray-500" x-text="log.timestamp"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
-                                            <span class="px-2.5 py-1 text-xs rounded-full font-semibold"
-                                                  :class="{
-                                                      'bg-indigo-100 text-indigo-800': log.type === 'TAMBAH',
-                                                      'bg-amber-100 text-amber-800': log.type === 'PERPINDAHAN',
-                                                      'bg-emerald-100 text-emerald-800': log.type === 'PENGEMBALIAN',
-                                                      'bg-rose-100 text-rose-800': log.type === 'HAPUS'
-                                                  }" x-text="log.type"></span>
-                                        </td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap font-medium text-gray-900">
-                                            <span class="font-mono text-xs"
-                                                  :class="activeModule === 'IT' ? 'text-indigo-600' : 'text-teal-600'"
-                                                  x-text="log.code"></span> - <span x-text="log.assetName"></span>
-                                        </td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 text-gray-600 text-xs" x-text="log.detail"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 text-gray-500 text-xs italic" x-text="log.notes || '-'"></td>
-                                    </tr>
-                                </template>
-                                <template x-if="currentHistories.length === 0">
-                                    <tr>
-                                        <td colspan="5" class="px-6 py-12 text-center text-gray-400">
-                                            <i class="fa-solid fa-clock-rotate-left text-3xl sm:text-4xl mb-2"></i>
-                                            <p>Belum ada catatan histori aktivitas <span x-text="activeModule"></span>.</p>
-                                        </td>
-                                    </tr>
-                                </template>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-        </main>
-
-        <!-- FOOTER -->
-        <footer class="bg-white border-t border-gray-200 mt-auto py-4 px-4 text-center text-xs text-gray-500 flex flex-col sm:flex-row items-center justify-between max-w-7xl w-full mx-auto gap-2">
-            <span>&copy; 2026 IT & GA Asset Management System. All rights reserved.</span>
-            <button type="button" @click="clearStorage()" class="text-rose-600 hover:underline font-medium">
-                <i class="fa-solid fa-trash-can mr-1"></i>Clear Storage
-            </button>
-        </footer>
-    </div>
-
-    <!-- MODAL TAMBAH / EDIT ASSET -->
-    <div x-show="isAssetModalOpen" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-3 sm:p-4" x-cloak>
-        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-gray-200 space-y-4 max-h-[92vh] overflow-y-auto" @click.away="closeAssetModal()">
-            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-                <h3 class="text-base sm:text-lg font-bold text-gray-900">
-                    <span x-text="isEditMode ? 'Edit Asset' : 'Tambah Asset Baru'"></span> <span x-text="activeModule"></span>
-                </h3>
-                <button type="button" @click="closeAssetModal()" class="text-gray-400 hover:text-gray-600 p-1 rounded-lg">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <form @submit.prevent="saveAsset" class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Kode / Barcode</label>
-                        <input type="text" x-model="assetForm.code" required :placeholder="activeModule === 'IT' ? 'cth: AST-LPT-001' : 'cth: GA-VHC-001'" class="w-full px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Kategori</label>
-                        <select x-model="assetForm.category" required class="w-full px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                            <option value="">-- Pilih Kategori --</option>
-                            <template x-for="cat in moduleCategories[activeModule]" :key="cat">
-                                <option :value="cat" x-text="cat"></option>
-                            </template>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Nama Asset / Merk & Tipe</label>
-                    <input type="text" x-model="assetForm.name" required :placeholder="activeModule === 'IT' ? 'cth: MacBook Pro M2 14-inch' : 'cth: Toyota Avanza / Kursi Kantor'" class="w-full px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Kondisi</label>
-                        <select x-model="assetForm.condition" required class="w-full px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                            <option value="Baik">Baik</option>
-                            <option value="Perlu Servis">Perlu Servis</option>
-                            <option value="Rusak">Rusak</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Status Asset</label>
-                        <select x-model="assetForm.status" required class="w-full px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                            <option value="Tersedia">Tersedia (Gudang)</option>
-                            <option value="Digunakan">Digunakan</option>
-                            <option value="Perbaikan">Perbaikan</option>
-                            <option value="Rusak">Rusak</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Lokasi</label>
-                        <input type="text" x-model="assetForm.location" required :placeholder="activeModule === 'IT' ? 'cth: Gudang IT Lt. 2' : 'cth: Parkir / Gedung GA'" class="w-full px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Penanggung Jawab</label>
-                        <input type="text" x-model="assetForm.holder" required :placeholder="activeModule === 'IT' ? 'cth: Tim IT Support' : 'cth: Tim General Affairs'" class="w-full px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                </div>
-
-                <div class="pt-4 flex items-center justify-end space-x-3 border-t border-gray-100">
-                    <button type="button" @click="closeAssetModal()" class="px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">Batal</button>
-                    <button type="submit"
-                            :class="activeModule === 'IT' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-teal-600 hover:bg-teal-700'"
-                            class="px-5 py-2 text-xs sm:text-sm font-medium text-white rounded-xl shadow-sm transition-colors"
-                            x-text="isEditMode ? 'Simpan Perubahan' : 'Tambah Asset'"></button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Alpine.js & Logic Script -->
-    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-    <script>
-        const STORAGE_KEYS = {
-            ASSETS: 'asset_mgmt_clean_assets_v1',
-            HISTORIES: 'asset_mgmt_clean_histories_v1'
-        };
-
-        function assetApp() {
-            return {
-                activeModule: 'IT', // 'IT' atau 'GA'
-                currentTab: 'assets',
-                searchQuery: '',
-                filterCategory: '',
-                filterStatus: '',
-                currentPage: 1,
-                itemsPerPage: 6,
-
-                moduleCategories: {
-                    IT: ['Laptop', 'PC Desktop', 'Monitor', 'Printer', 'Networking', 'Server', 'Lainnya'],
-                    GA: ['Kendaraan Operasional', 'Furnitur Kantor', 'AC & Elektronik', 'Peralatan Gedung', 'Keamanan', 'Lainnya']
-                },
-
-                toast: {
-                    show: false,
-                    message: '',
-                    type: 'success'
-                },
-
-                assetsByModule: {
-                    IT: [],
-                    GA: []
-                },
-
-                historiesByModule: {
-                    IT: [],
-                    GA: []
-                },
-
-                isAssetModalOpen: false,
-                isEditMode: false,
-                assetForm: {
-                    id: null,
-                    code: '',
-                    name: '',
-                    category: '',
-                    condition: 'Baik',
-                    location: '',
-                    holder: '',
-                    status: 'Tersedia'
-                },
-
-                transferForm: {
-                    assetId: '',
-                    oldLocation: '',
-                    newLocation: '',
-                    oldHolder: '',
-                    newHolder: '',
-                    notes: ''
-                },
-
-                returnForm: {
-                    assetId: '',
-                    currentHolder: '',
-                    condition: 'Baik',
-                    notes: ''
-                },
-
-                initApp() {
-                    try {
-                        const savedAssets = localStorage.getItem(STORAGE_KEYS.ASSETS);
-                        const savedHistories = localStorage.getItem(STORAGE_KEYS.HISTORIES);
-                        if (savedAssets) {
-                            const parsed = JSON.parse(savedAssets);
-                            this.assetsByModule = {
-                                IT: Array.isArray(parsed.IT) ? parsed.IT : [],
-                                GA: Array.isArray(parsed.GA) ? parsed.GA : []
-                            };
-                        }
-                        if (savedHistories) {
-                            const parsedHist = JSON.parse(savedHistories);
-                            this.historiesByModule = {
-                                IT: Array.isArray(parsedHist.IT) ? parsedHist.IT : [],
-                                GA: Array.isArray(parsedHist.GA) ? parsedHist.GA : []
-                            };
-                        }
-                    } catch (e) {
-                        this.assetsByModule = { IT: [], GA: [] };
-                        this.historiesByModule = { IT: [], GA: [] };
-                    }
-                },
-
-                saveToStorage() {
-                    localStorage.setItem(STORAGE_KEYS.ASSETS, JSON.stringify(this.assetsByModule));
-                    localStorage.setItem(STORAGE_KEYS.HISTORIES, JSON.stringify(this.historiesByModule));
-                },
-
-                clearStorage() {
-                    if (confirm('Hapus seluruh data tersimpan di storage (Asset & Histori IT & GA)?')) {
-                        localStorage.removeItem(STORAGE_KEYS.ASSETS);
-                        localStorage.removeItem(STORAGE_KEYS.HISTORIES);
-                        this.assetsByModule = { IT: [], GA: [] };
-                        this.historiesByModule = { IT: [], GA: [] };
-                        this.currentPage = 1;
-                        this.transferForm = { assetId: '', oldLocation: '', newLocation: '', oldHolder: '', newHolder: '', notes: '' };
-                        this.returnForm = { assetId: '', currentHolder: '', condition: 'Baik', notes: '' };
-                        this.showToast('Storage berhasil dibersihkan. Data kosong.', 'success');
-                    }
-                },
-
-                showToast(message, type = 'success') {
-                    this.toast.message = message;
-                    this.toast.type = type;
-                    this.toast.show = true;
-                    setTimeout(() => {
-                        this.toast.show = false;
-                    }, 3500);
-                },
-
-                get currentAssets() {
-                    return this.assetsByModule[this.activeModule] || [];
-                },
-
-                get currentHistories() {
-                    return this.historiesByModule[this.activeModule] || [];
-                },
-
-                switchModule(mod) {
-                    this.activeModule = mod;
-                    this.searchQuery = '';
-                    this.filterCategory = '';
-                    this.filterStatus = '';
-                    this.currentPage = 1;
-                    this.transferForm = { assetId: '', oldLocation: '', newLocation: '', oldHolder: '', newHolder: '', notes: '' };
-                    this.returnForm = { assetId: '', currentHolder: '', condition: 'Baik', notes: '' };
-                },
-
-                openAssetModal() {
-                    this.isEditMode = false;
-                    this.assetForm = { id: null, code: '', name: '', category: '', condition: 'Baik', location: '', holder: '', status: 'Tersedia' };
-                    this.isAssetModalOpen = true;
-                },
-
-                editAsset(asset) {
-                    this.isEditMode = true;
-                    this.assetForm = { ...asset };
-                    this.isAssetModalOpen = true;
-                },
-
-                closeAssetModal() {
-                    this.isAssetModalOpen = false;
-                },
-
-                saveAsset() {
-                    const list = this.assetsByModule[this.activeModule];
-                    if (this.isEditMode) {
-                        const index = list.findIndex(a => a.id === this.assetForm.id);
-                        if (index !== -1) {
-                            list[index] = { ...this.assetForm };
-                            this.addHistory('PERPINDAHAN', this.assetForm.code, this.assetForm.name, `Pembaruan data asset: Lokasi (${this.assetForm.location}), PJ (${this.assetForm.holder})`, 'Edit manual');
-                            this.saveToStorage();
-                            this.showToast(`Asset ${this.activeModule} berhasil diperbarui!`, 'success');
-                        }
-                    } else {
-                        const newAsset = { ...this.assetForm, id: Date.now() };
-                        list.push(newAsset);
-                        this.addHistory('TAMBAH', newAsset.code, newAsset.name, `Registrasi asset baru ke inventaris ${this.activeModule}`, 'Input baru');
-                        this.saveToStorage();
-                        this.showToast(`Asset ${this.activeModule} baru berhasil ditambahkan!`, 'success');
-                    }
-                    this.closeAssetModal();
-                },
-
-                deleteAsset(id) {
-                    if (confirm('Apakah Anda yakin ingin menghapus asset ini dari sistem?')) {
-                        const asset = this.currentAssets.find(a => a.id === id);
-                        if (asset) {
-                            this.addHistory('HAPUS', asset.code, asset.name, 'Asset dihapus dari sistem', 'Penghapusan data');
-                        }
-                        this.assetsByModule[this.activeModule] = this.currentAssets.filter(a => a.id !== id);
-                        this.saveToStorage();
-                        this.showToast('Asset berhasil dihapus.', 'success');
-                    }
-                },
-
-                onTransferAssetSelect() {
-                    const selected = this.currentAssets.find(a => a.id == this.transferForm.assetId);
-                    if (selected) {
-                        this.transferForm.oldLocation = selected.location;
-                        this.transferForm.oldHolder = selected.holder;
-                        this.transferForm.newLocation = '';
-                        this.transferForm.newHolder = '';
-                    } else {
-                        this.transferForm.oldLocation = '';
-                        this.transferForm.oldHolder = '';
-                    }
-                },
-
-                submitTransfer() {
-                    const asset = this.currentAssets.find(a => a.id == this.transferForm.assetId);
-                    if (!asset) return;
-
-                    const detailText = `Dari [${asset.location} / ${asset.holder}] ke [${this.transferForm.newLocation} / ${this.transferForm.newHolder}]`;
-
-                    asset.location = this.transferForm.newLocation;
-                    asset.holder = this.transferForm.newHolder;
-                    asset.status = 'Digunakan';
-
-                    this.addHistory('PERPINDAHAN', asset.code, asset.name, detailText, this.transferForm.notes);
-                    this.saveToStorage();
-                    this.showToast('Perpindahan asset berhasil dicatat!', 'success');
-
-                    this.transferForm = { assetId: '', oldLocation: '', newLocation: '', oldHolder: '', newHolder: '', notes: '' };
-                    this.currentTab = 'assets';
-                },
-
-                onReturnAssetSelect() {
-                    const selected = this.currentAssets.find(a => a.id == this.returnForm.assetId);
-                    if (selected) {
-                        this.returnForm.currentHolder = selected.holder;
-                    } else {
-                        this.returnForm.currentHolder = '';
-                    }
-                },
-
-                submitReturn() {
-                    const asset = this.currentAssets.find(a => a.id == this.returnForm.assetId);
-                    if (!asset) return;
-
-                    const prevHolder = asset.holder;
-                    asset.location = this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat';
-                    asset.holder = this.activeModule === 'IT' ? 'Tim IT Support' : 'Tim General Affairs';
-                    asset.status = 'Tersedia';
-                    asset.condition = this.returnForm.condition;
-
-                    const detailText = `Dikembalikan oleh ${prevHolder} ke ${asset.location} (Kondisi: ${this.returnForm.condition})`;
-                    this.addHistory('PENGEMBALIAN', asset.code, asset.name, detailText, this.returnForm.notes);
-                    this.saveToStorage();
-                    this.showToast('Pengembalian asset berhasil diproses!', 'success');
-
-                    this.returnForm = { assetId: '', currentHolder: '', condition: 'Baik', notes: '' };
-                    this.currentTab = 'assets';
-                },
-
-                addHistory(type, code, assetName, detail, notes) {
-                    const now = new Date();
-                    const timestamp = now.toISOString().slice(0, 10) + ' ' + now.toTimeString().slice(0, 5);
-                    this.historiesByModule[this.activeModule].unshift({
-                        id: Date.now(),
-                        timestamp,
-                        type,
-                        code,
-                        assetName,
-                        detail,
-                        notes
-                    });
-                },
-
-                clearHistory() {
-                    if (confirm(`Yakin ingin menghapus seluruh histori aktivitas ${this.activeModule}?`)) {
-                        this.historiesByModule[this.activeModule] = [];
-                        this.saveToStorage();
-                        this.showToast(`Histori aktivitas ${this.activeModule} dibersihkan.`, 'success');
-                    }
-                },
-
-                get filteredAssets() {
-                    return this.currentAssets.filter(asset => {
-                        const q = this.searchQuery.toLowerCase();
-                        const matchSearch = asset.name.toLowerCase().includes(q) ||
-                                            asset.code.toLowerCase().includes(q) ||
-                                            asset.holder.toLowerCase().includes(q) ||
-                                            asset.location.toLowerCase().includes(q);
-                        const matchCategory = this.filterCategory === '' || asset.category === this.filterCategory;
-                        const matchStatus = this.filterStatus === '' || asset.status === this.filterStatus;
-                        return matchSearch && matchCategory && matchStatus;
-                    });
-                },
-
-                get totalPages() {
-                    return Math.ceil(this.filteredAssets.length / this.itemsPerPage);
-                },
-
-                get paginatedAssets() {
-                    const start = (this.currentPage - 1) * this.itemsPerPage;
-                    const end = start + this.itemsPerPage;
-                    return this.filteredAssets.slice(start, end);
-                },
-
-                firstPage() { this.currentPage = 1; },
-                prevPage() { if (this.currentPage > 1) this.currentPage--; },
-                nextPage() { if (this.currentPage < this.totalPages) this.currentPage++; },
-                lastPage() { this.currentPage = this.totalPages || 1; },
-
-                exportToExcel() {
-                    const dataToExport = this.filteredAssets.map(a => ({
-                        'Modul': this.activeModule,
-                        'Kode/Barcode': a.code,
-                        'Nama Asset': a.name,
-                        'Kategori': a.category,
-                        'Kondisi': a.condition,
-                        'Lokasi': a.location,
-                        'Penanggung Jawab': a.holder,
-                        'Status': a.status
-                    }));
-
-                    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
-                    const workbook = XLSX.utils.book_new();
-                    XLSX.utils.book_append_sheet(workbook, worksheet, `Daftar Asset ${this.activeModule}`);
-                    XLSX.writeFile(workbook, `Laporan_Asset_${this.activeModule}.xlsx`);
-                    this.showToast(`Laporan ${this.activeModule} berhasil diunduh ke Excel!`, 'success');
-                },
-
-                exportHistoryToExcel() {
-                    const dataToExport = this.currentHistories.map(h => ({
-                        'Waktu': h.timestamp,
-                        'Modul': this.activeModule,
-                        'Tipe Aktivitas': h.type,
-                        'Kode Asset': h.code,
-                        'Nama Asset': h.assetName,
-                        'Keterangan / Detail': h.detail,
-                        'Catatan': h.notes || '-'
-                    }));
-
-                    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
-                    const workbook = XLSX.utils.book_new();
-                    XLSX.utils.book_append_sheet(workbook, worksheet, `Histori ${this.activeModule}`);
-                    XLSX.writeFile(workbook, `Histori_Asset_${this.activeModule}.xlsx`);
-                    this.showToast(`Histori ${this.activeModule} berhasil diunduh ke Excel!`, 'success');
-                },
-
-                exportToPDF() {
-                    window.print();
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CJ Tech - Manajemen Teater Seni</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            stage: {
+              950: '#0b0a0f',
+              900: '#13111a',
+              850: '#191624',
+              800: '#221e30',
+              700: '#322c46',
+            },
+            curtain: {
+              600: '#9f1239',
+              500: '#e11d48',
+            },
+            spotlight: {
+              400: '#fbbf24',
+              500: '#f59e0b',
             }
+          }
         }
-    </script>
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #13111a; }
+    ::-webkit-scrollbar-thumb { background: #322c46; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a4168; }
+  </style>
+</head>
+<body class="bg-stage-950 text-slate-100 font-sans antialiased selection:bg-spotlight-500/30 selection:text-spotlight-400">
+
+  <!-- App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Desktop & Tablet Sidebar -->
+    <aside class="hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 bg-stage-900 border-r border-stage-800 z-30">
+      <div class="h-16 flex items-center gap-3 px-6 border-b border-stage-800">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-curtain-500 to-spotlight-500 flex items-center justify-center shadow-lg shadow-curtain-600/20">
+          <span class="font-serif font-bold text-white text-lg">P</span>
+        </div>
+        <div>
+          <span class="font-serif font-bold text-lg tracking-wide text-white block leading-none">PanggungRasa</span>
+          <span class="text-[11px] text-slate-400 tracking-wider uppercase">Theater Studio OS</span>
+        </div>
+      </div>
+
+      <nav id="desktop-nav" class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto"></nav>
+
+      <div class="p-4 border-t border-stage-800 space-y-2">
+        <button onclick="resetDemoData()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 bg-stage-850 hover:bg-stage-800 border border-stage-700/60 transition cursor-pointer">
+          <span>↻</span> Reset Data Contoh
+        </button>
+        <p class="text-[11px] text-center text-slate-500">Tersimpan otomatis di browser</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 md:pl-64 lg:pl-72 flex flex-col min-h-screen pb-20 md:pb-8">
+
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 h-16 bg-stage-950/85 backdrop-blur-md border-b border-stage-800/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="md:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-curtain-500 to-spotlight-500 flex items-center justify-center font-serif font-bold text-white">P</div>
+          <div>
+            <h1 id="page-title" class="text-lg sm:text-xl font-bold text-white leading-tight">Ringkasan</h1>
+            <p id="page-subtitle" class="text-xs text-slate-400 hidden sm:block">Pantau jadwal pentas, kru produksi, properti, dan tiket</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div class="relative hidden sm:block">
+            <input id="global-search" type="text" placeholder="Cari pentas, kru, tiket..."
+              class="w-52 lg:w-64 bg-stage-900 border border-stage-800 focus:border-spotlight-400/70 rounded-xl pl-3.5 pr-8 py-1.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition" />
+            <span class="absolute right-2.5 top-2 text-slate-500 text-xs">⌕</span>
+          </div>
+          <button id="primary-action-btn" onclick="openPrimaryModal()"
+            class="inline-flex items-center gap-1.5 bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-md shadow-spotlight-500/15 transition cursor-pointer">
+            <span>+</span>
+            <span id="primary-action-label">Pentas Baru</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Search Bar -->
+      <div class="sm:hidden px-4 pt-3">
+        <input id="mobile-search" type="text" placeholder="Cari pentas, kru, tiket..."
+          class="w-full bg-stage-900 border border-stage-800 focus:border-spotlight-400/70 rounded-xl px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 outline-none transition" />
+      </div>
+
+      <!-- Dynamic View Container -->
+      <main id="app-content" class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl w-full mx-auto space-y-6"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-stage-900/95 backdrop-blur-md border-t border-stage-800 grid grid-cols-5 z-30"></nav>
+  </div>
+
+  <!-- Modal Backdrop & Dialog -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs items-center justify-center p-4">
+    <div id="modal-panel" class="w-full max-w-lg bg-stage-900 border border-stage-700 rounded-2xl shadow-2xl overflow-hidden animate-fadeIn">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-stage-800">
+        <h3 id="modal-title" class="text-base sm:text-lg font-bold text-white">Form</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl leading-none px-1 cursor-pointer">&times;</button>
+      </div>
+      <form id="modal-form" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto"></form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 hidden bg-stage-800 border border-spotlight-400/40 text-white text-sm px-4 py-2.5 rounded-xl shadow-xl"></div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & INITIAL SEED DATA
+    // =========================================================================
+    const STORAGE_KEY = 'panggungrasa_theater_v1';
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Ringkasan', shortLabel: 'Beranda', icon: '◈', actionLabel: 'Pentas Baru', modalType: 'show' },
+      { id: 'shows', label: 'Jadwal Pentas', shortLabel: 'Pentas', icon: '🎭', actionLabel: 'Pentas Baru', modalType: 'show' },
+      { id: 'crew', label: 'Produksi & Kru', shortLabel: 'Kru', icon: '🎬', actionLabel: 'Tambah Kru', modalType: 'crew' },
+      { id: 'inventory', label: 'Inventaris Panggung', shortLabel: 'Properti', icon: '💡', actionLabel: 'Tambah Item', modalType: 'inventory' },
+      { id: 'tickets', label: 'Tiket & Reservasi', shortLabel: 'Tiket', icon: '🎟', actionLabel: 'Reservasi Baru', modalType: 'ticket' },
+    ];
+
+    const DEFAULT_STATE = {
+      activeTab: 'dashboard',
+      searchQuery: '',
+      shows: [
+        { id: 's1', title: 'Senja di Kota Tua', genre: 'Drama Musikal', date: '2026-12-12', time: '19:30', stage: 'Teater Utama (240 Kursi)', price: 125000, seatsTotal: 240, seatsBooked: 198, status: 'Terjadwal' },
+        { id: 's2', title: 'Monolog Bayang-Bayang', genre: 'Teater Eksperimental', date: '2026-12-18', time: '20:00', stage: 'Blackbox Studio (80 Kursi)', price: 75000, seatsTotal: 80, seatsBooked: 64, status: 'Terjadwal' },
+        { id: 's3', title: 'Kidung Tanah Air', genre: 'Tari & Teater Tradisional', date: '2026-11-24', time: '19:00', stage: 'Teater Utama (240 Kursi)', price: 100000, seatsTotal: 240, seatsBooked: 232, status: 'Selesai' },
+      ],
+      crew: [
+        { id: 'c1', name: 'Raka Pratama', role: 'Sutradara Utama', dept: 'Penyutradaraan', production: 'Senja di Kota Tua', rehearsalStatus: 'Gladi Bersih', contact: '0812-3400-1122' },
+        { id: 'c2', name: 'Nadia Kusuma', role: 'Pemeran Utama (Sora)', dept: 'Pemeran', production: 'Senja di Kota Tua', rehearsalStatus: 'Siap Pentas', contact: '0813-8890-4410' },
+        { id: 'c3', name: 'Bima Sakti', role: 'Penata Cahaya & Proyeksi', dept: 'Tata Artistik', production: 'Monolog Bayang-Bayang', rehearsalStatus: 'Blocking', contact: '0856-7712-9003' },
+        { id: 'c4', name: 'Tari Wulandari', role: 'Koreografer & Penata Gerak', dept: 'Musik & Gerak', production: 'Kidung Tanah Air', rehearsalStatus: 'Siap Pentas', contact: '0819-2201-5567' },
+      ],
+      inventory: [
+        { id: 'i1', name: 'Lampu PAR LED RGBW 18x15W', category: 'Tata Cahaya', qty: 16, location: 'Grid Utama A', condition: 'Baik' },
+        { id: 'i2', name: 'Kostum Era 1950-an (Set)', category: 'Kostum', qty: 24, location: 'Ruang Rias 1', condition: 'Dipakai' },
+        { id: 'i3', name: 'Microphone Wireless Handheld', category: 'Audio', qty: 8, location: 'Kontrol Booth', condition: 'Baik' },
+        { id: 'i4', name: 'Meja Kayu Antik & Koper Kulit', category: 'Properti', qty: 5, location: 'Gudang Belakang', condition: 'Perlu Perbaikan' },
+      ],
+      tickets: [
+        { id: 't1', buyer: 'Komunitas Sastra Jakarta', showId: 's1', seats: 25, paymentStatus: 'Lunas', code: 'TKT-801' },
+        { id: 't2', buyer: 'Ayu Lestari', showId: 's1', seats: 4, paymentStatus: 'Lunas', code: 'TKT-802' },
+        { id: 't3', buyer: 'Dimas Aditya', showId: 's2', seats: 2, paymentStatus: 'Pending', code: 'TKT-803' },
+        { id: 't4', buyer: 'Sanggar Budaya Nusantara', showId: 's3', seats: 40, paymentStatus: 'Lunas', code: 'TKT-804' },
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetDemoData() {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      renderAll();
+      showToast('Data contoh berhasil dipulihkan.');
+    }
+
+    // =========================================================================
+    // 2. HELPERS & FORMATTERS
+    // =========================================================================
+    const formatIDR = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num || 0);
+
+    const formatDateID = (dateStr) => {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr + 'T00:00:00');
+      return isNaN(d) ? dateStr : d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    };
+
+    const escapeHTML = (str) => String(str ?? '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+
+    function getShowById(id) {
+      return state.shows.find((s) => s.id === id);
+    }
+
+    function badgeClass(status) {
+      const map = {
+        'Terjadwal': 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        'Berlangsung': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        'Selesai': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        'Siap Pentas': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        'Gladi Bersih': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        'Blocking': 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+        'Reading': 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+        'Baik': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        'Dipakai': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        'Perlu Perbaikan': 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        'Lunas': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        'Pending': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        'Batal': 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+      };
+      return map[status] || 'bg-slate-700/40 text-slate-300 border-slate-600/40';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function matchesSearch(text) {
+      const q = state.searchQuery.trim().toLowerCase();
+      if (!q) return true;
+      return String(text).toLowerCase().includes(q);
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & HEADER RENDERING
+    // =========================================================================
+    function setTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      renderAll();
+    }
+
+    function renderNavigation() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.innerHTML = NAV_ITEMS.map((item) => {
+        const active = state.activeTab === item.id;
+        return `
+          <button onclick="setTab('${item.id}')"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer ${
+              active
+                ? 'bg-spotlight-500/15 text-spotlight-400 border border-spotlight-400/30'
+                : 'text-slate-400 hover:text-white hover:bg-stage-850 border border-transparent'
+            }">
+            <span class="text-base w-5 text-center">${item.icon}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map((item) => {
+        const active = state.activeTab === item.id;
+        return `
+          <button onclick="setTab('${item.id}')"
+            class="flex flex-col items-center justify-center py-2 px-1 text-[11px] font-medium transition cursor-pointer ${
+              active ? 'text-spotlight-400' : 'text-slate-400 hover:text-slate-200'
+            }">
+            <span class="text-base leading-none mb-1">${item.icon}</span>
+            <span class="truncate max-w-full">${item.shortLabel}</span>
+          </button>
+        `;
+      }).join('');
+
+      const currentNav = NAV_ITEMS.find((n) => n.id === state.activeTab) || NAV_ITEMS[0];
+      document.getElementById('page-title').textContent = currentNav.label;
+      document.getElementById('primary-action-label').textContent = currentNav.actionLabel;
+    }
+
+    function openPrimaryModal() {
+      const currentNav = NAV_ITEMS.find((n) => n.id === state.activeTab) || NAV_ITEMS[0];
+      openModal(currentNav.modalType);
+    }
+
+    // =========================================================================
+    // 4. VIEW RENDERERS
+    // =========================================================================
+    function renderAll() {
+      renderNavigation();
+      const container = document.getElementById('app-content');
+      switch (state.activeTab) {
+        case 'shows': container.innerHTML = renderShowsView(); break;
+        case 'crew': container.innerHTML = renderCrewView(); break;
+        case 'inventory': container.innerHTML = renderInventoryView(); break;
+        case 'tickets': container.innerHTML = renderTicketsView(); break;
+        default: container.innerHTML = renderDashboardView(); break;
+      }
+    }
+
+    function renderDashboardView() {
+      const totalSeats = state.shows.reduce((acc, s) => acc + Number(s.seatsTotal || 0), 0);
+      const bookedSeats = state.shows.reduce((acc, s) => acc + Number(s.seatsBooked || 0), 0);
+      const occupancy = totalSeats ? Math.round((bookedSeats / totalSeats) * 100) : 0;
+
+      const revenue = state.tickets.reduce((sum, t) => {
+        if (t.paymentStatus === 'Batal') return sum;
+        const show = getShowById(t.showId);
+        return sum + (show ? Number(show.price) * Number(t.seats) : 0);
+      }, 0);
+
+      const readyCrew = state.crew.filter((c) => c.rehearsalStatus === 'Siap Pentas').length;
+      const fixItems = state.inventory.filter((i) => i.condition === 'Perlu Perbaikan').length;
+
+      const upcomingShows = state.shows
+        .filter((s) => s.status !== 'Selesai')
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      return `
+        <!-- KPI Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-stage-900 border border-stage-800 rounded-2xl p-5">
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Okupansi Kursi</p>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="text-2xl sm:text-3xl font-bold text-white">${occupancy}%</span>
+              <span class="text-xs text-spotlight-400 font-medium">${bookedSeats}/${totalSeats} kursi</span>
+            </div>
+            <div class="mt-3 h-1.5 w-full bg-stage-800 rounded-full overflow-hidden">
+              <div class="h-full bg-spotlight-400 rounded-full" style="width:${Math.min(occupancy, 100)}%"></div>
+            </div>
+          </div>
+
+          <div class="bg-stage-900 border border-stage-800 rounded-2xl p-5">
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Pendapatan Tiket</p>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="text-xl sm:text-2xl font-bold text-emerald-400">${formatIDR(revenue)}</span>
+              <span class="text-xs text-slate-400">${state.tickets.length} transaksi</span>
+            </div>
+            <p class="mt-3 text-xs text-slate-400">Termasuk reservasi lunas & pending</p>
+          </div>
+
+          <div class="bg-stage-900 border border-stage-800 rounded-2xl p-5">
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Kesiapan Kru</p>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="text-2xl sm:text-3xl font-bold text-white">${readyCrew}/${state.crew.length}</span>
+              <span class="text-xs text-emerald-300 font-medium">Siap Pentas</span>
+            </div>
+            <p class="mt-3 text-xs text-slate-400">Pemeran, sutradara & tim teknis</p>
+          </div>
+
+          <div class="bg-stage-900 border border-stage-800 rounded-2xl p-5">
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Perlu Perbaikan</p>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="text-2xl sm:text-3xl font-bold ${fixItems > 0 ? 'text-rose-400' : 'text-emerald-400'}">${fixItems}</span>
+              <span class="text-xs text-slate-400">dari ${state.inventory.length} item</span>
+            </div>
+            <p class="mt-3 text-xs text-slate-400">Properti, kostum, lampu & audio</p>
+          </div>
+        </section>
+
+        <!-- Two Column Overview -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Upcoming Shows -->
+          <div class="lg:col-span-2 bg-stage-900 border border-stage-800 rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-white">Jadwal Pementasan Terdekat</h2>
+                <p class="text-xs text-slate-400">Pertunjukan aktif & akan datang</p>
+              </div>
+              <button onclick="setTab('shows')" class="text-xs font-semibold text-spotlight-400 hover:underline cursor-pointer">Lihat semua →</button>
+            </div>
+
+            <div class="space-y-3">
+              ${upcomingShows.length ? upcomingShows.map((s) => {
+                const pct = s.seatsTotal ? Math.round((s.seatsBooked / s.seatsTotal) * 100) : 0;
+                return `
+                  <div class="p-4 rounded-xl bg-stage-850 border border-stage-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-semibold text-white">${escapeHTML(s.title)}</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full border ${badgeClass(s.status)}">${escapeHTML(s.status)}</span>
+                      </div>
+                      <p class="text-xs text-slate-400 mt-1">${formatDateID(s.date)} • ${escapeHTML(s.time)} WIB • ${escapeHTML(s.stage)}</p>
+                    </div>
+                    <div class="sm:text-right shrink-0">
+                      <span class="text-xs font-semibold text-spotlight-400">${s.seatsBooked}/${s.seatsTotal} kursi (${pct}%)</span>
+                      <p class="text-xs text-slate-400 mt-0.5">${formatIDR(s.price)} / tiket</p>
+                    </div>
+                  </div>
+                `;
+              }).join('') : `<p class="text-sm text-slate-400 py-6 text-center">Belum ada jadwal pentas mendatang.</p>`}
+            </div>
+          </div>
+
+          <!-- Quick Status: Rehearsal & Inventory Alerts -->
+          <div class="bg-stage-900 border border-stage-800 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white mb-1">Status Latihan Kru</h2>
+              <p class="text-xs text-slate-400 mb-4">Update terakhir tim produksi</p>
+              <div class="space-y-2.5">
+                ${state.crew.slice(0, 4).map((c) => `
+                  <div class="flex items-center justify-between gap-2 text-sm py-1.5 border-b border-stage-800/70 last:border-none">
+                    <div class="min-w-0">
+                      <p class="font-medium text-white truncate">${escapeHTML(c.name)}</p>
+                      <p class="text-xs text-slate-400 truncate">${escapeHTML(c.role)}</p>
+                    </div>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full border shrink-0 ${badgeClass(c.rehearsalStatus)}">${escapeHTML(c.rehearsalStatus)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-stage-850 border border-stage-800">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-200">Catatan Panggung</span>
+                <button onclick="setTab('inventory')" class="text-xs text-spotlight-400 hover:underline cursor-pointer">Kelola</button>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                ${fixItems > 0 ? `${fixItems} perlengkapan ditandai <strong class="text-rose-300">Perlu Perbaikan</strong> sebelum hari-H.` : 'Semua perlengkapan panggung dalam kondisi terpantau.'}
+              </p>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderShowsView() {
+      const list = state.shows.filter((s) => matchesSearch(`${s.title} ${s.genre} ${s.stage} ${s.status}`));
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-sm text-slate-400">Menampilkan <strong class="text-white">${list.length}</strong> pementasan</p>
+          <button onclick="openModal('show')" class="text-xs sm:text-sm bg-stage-850 hover:bg-stage-800 border border-stage-700 text-white px-3.5 py-2 rounded-xl transition cursor-pointer">+ Tambah Jadwal Pentas</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          ${list.map((s) => {
+            const pct = s.seatsTotal ? Math.round((s.seatsBooked / s.seatsTotal) * 100) : 0;
+            return `
+              <div class="bg-stage-900 border border-stage-800 rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-stage-700 transition">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="text-[11px] font-medium uppercase tracking-wider text-spotlight-400">${escapeHTML(s.genre)}</span>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded-full border ${badgeClass(s.status)}">${escapeHTML(s.status)}</span>
+                  </div>
+                  <h3 class="font-serif text-xl font-bold text-white mt-1">${escapeHTML(s.title)}</h3>
+                  <p class="text-xs text-slate-400 mt-2">📅 ${formatDateID(s.date)} • 🕒 ${escapeHTML(s.time)} WIB</p>
+                  <p class="text-xs text-slate-400 mt-1">🏛 ${escapeHTML(s.stage)}</p>
+
+                  <div class="mt-4 pt-3 border-t border-stage-800">
+                    <div class="flex justify-between text-xs mb-1.5">
+                      <span class="text-slate-400">Terjual: <strong class="text-white">${s.seatsBooked}</strong> / ${s.seatsTotal}</span>
+                      <span class="font-semibold text-white">${formatIDR(s.price)}</span>
+                    </div>
+                    <div class="h-1.5 bg-stage-800 rounded-full overflow-hidden">
+                      <div class="h-full bg-curtain-500 rounded-full" style="width:${Math.min(pct, 100)}%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  <select onchange="updateShowStatus('${s.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none">
+                    ${['Terjadwal', 'Berlangsung', 'Selesai'].map((st) => `<option value="${st}" ${s.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                  </select>
+                  <button onclick="deleteItem('shows', '${s.id}')" class="text-xs text-rose-400 hover:text-rose-300 px-2.5 py-1.5 rounded-lg hover:bg-rose-500/10 transition cursor-pointer">Hapus</button>
+                </div>
+              </div>
+            `;
+          }).join('') || `<div class="col-span-full text-center py-12 text-slate-400 bg-stage-900 rounded-2xl border border-stage-800">Tidak ada pementasan yang cocok.</div>`}
+        </div>
+      `;
+    }
+
+    function renderCrewView() {
+      const list = state.crew.filter((c) => matchesSearch(`${c.name} ${c.role} ${c.dept} ${c.production} ${c.rehearsalStatus}`));
+      return `
+        <div class="bg-stage-900 border border-stage-800 rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-stage-800 flex items-center justify-between gap-3">
+            <h2 class="font-bold text-white">Daftar Tim Produksi & Pemeran (${list.length})</h2>
+            <button onclick="openModal('crew')" class="text-xs sm:text-sm bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold px-3.5 py-1.5 rounded-xl transition cursor-pointer">+ Tambah Kru</button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-stage-800 text-xs uppercase text-slate-400 bg-stage-850/60">
+                  <th class="py-3 px-4">Nama</th>
+                  <th class="py-3 px-4">Peran & Divisi</th>
+                  <th class="py-3 px-4">Produksi</th>
+                  <th class="py-3 px-4">Status Latihan</th>
+                  <th class="py-3 px-4">Kontak</th>
+                  <th class="py-3 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stage-800/70">
+                ${list.map((c) => `
+                  <tr class="hover:bg-stage-850/40 transition">
+                    <td class="py-3.5 px-4 font-semibold text-white whitespace-nowrap">${escapeHTML(c.name)}</td>
+                    <td class="py-3.5 px-4">
+                      <div class="text-slate-200">${escapeHTML(c.role)}</div>
+                      <div class="text-xs text-slate-400">${escapeHTML(c.dept)}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-slate-300">${escapeHTML(c.production)}</td>
+                    <td class="py-3.5 px-4">
+                      <select onchange="updateCrewStatus('${c.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
+                        ${['Reading', 'Blocking', 'Gladi Bersih', 'Siap Pentas'].map((st) => `<option value="${st}" ${c.rehearsalStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-slate-400 whitespace-nowrap">${escapeHTML(c.contact)}</td>
+                    <td class="py-3.5 px-4 text-right">
+                      <button onclick="deleteItem('crew', '${c.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">Hapus</button>
+                    </td>
+                  </tr>
+                `).join('') || `<tr><td colspan="6" class="py-10 text-center text-slate-400">Belum ada data kru sesuai pencarian.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInventoryView() {
+      const list = state.inventory.filter((i) => matchesSearch(`${i.name} ${i.category} ${i.location} ${i.condition}`));
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${list.map((i) => `
+            <div class="bg-stage-900 border border-stage-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-medium text-spotlight-400">${escapeHTML(i.category)}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full border ${badgeClass(i.condition)}">${escapeHTML(i.condition)}</span>
+                </div>
+                <h3 class="font-bold text-white mt-1.5">${escapeHTML(i.name)}</h3>
+                <p class="text-xs text-slate-400 mt-2">📦 Jumlah: <strong class="text-slate-200">${i.qty} unit</strong></p>
+                <p class="text-xs text-slate-400 mt-0.5">📍 Lokasi: ${escapeHTML(i.location)}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-stage-800">
+                <select onchange="updateInventoryCondition('${i.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
+                  ${['Baik', 'Dipakai', 'Perlu Perbaikan'].map((cond) => `<option value="${cond}" ${i.condition === cond ? 'selected' : ''}>${cond}</option>`).join('')}
+                </select>
+                <button onclick="deleteItem('inventory', '${i.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">Hapus</button>
+              </div>
+            </div>
+          `).join('') || `<div class="col-span-full text-center py-12 text-slate-400 bg-stage-900 rounded-2xl border border-stage-800">Tidak ada perlengkapan ditemukan.</div>`}
+        </div>
+      `;
+    }
+
+    function renderTicketsView() {
+      const list = state.tickets.filter((t) => {
+        const show = getShowById(t.showId);
+        return matchesSearch(`${t.code} ${t.buyer} ${show ? show.title : ''} ${t.paymentStatus}`);
+      });
+
+      return `
+        <div class="bg-stage-900 border border-stage-800 rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-stage-800 flex items-center justify-between gap-3">
+            <h2 class="font-bold text-white">Reservasi & Penjualan Tiket (${list.length})</h2>
+            <button onclick="openModal('ticket')" class="text-xs sm:text-sm bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold px-3.5 py-1.5 rounded-xl transition cursor-pointer">+ Reservasi Baru</button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-stage-800 text-xs uppercase text-slate-400 bg-stage-850/60">
+                  <th class="py-3 px-4">Kode</th>
+                  <th class="py-3 px-4">Penonton / Komunitas</th>
+                  <th class="py-3 px-4">Pementasan</th>
+                  <th class="py-3 px-4">Kursi</th>
+                  <th class="py-3 px-4">Total</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stage-800/70">
+                ${list.map((t) => {
+                  const show = getShowById(t.showId);
+                  const total = show ? Number(show.price) * Number(t.seats) : 0;
+                  return `
+                    <tr class="hover:bg-stage-850/40 transition">
+                      <td class="py-3.5 px-4 font-mono text-xs text-spotlight-400">${escapeHTML(t.code)}</td>
+                      <td class="py-3.5 px-4 font-medium text-white">${escapeHTML(t.buyer)}</td>
+                      <td class="py-3.5 px-4 text-slate-300">${escapeHTML(show ? show.title : 'Pentas Dihapus')}</td>
+                      <td class="py-3.5 px-4 text-slate-200">${t.seats}</td>
+                      <td class="py-3.5 px-4 font-semibold text-emerald-400 whitespace-nowrap">${formatIDR(total)}</td>
+                      <td class="py-3.5 px-4">
+                        <select onchange="updateTicketStatus('${t.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
+                          ${['Lunas', 'Pending', 'Batal'].map((st) => `<option value="${st}" ${t.paymentStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td class="py-3.5 px-4 text-right">
+                        <button onclick="deleteTicket('${t.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">Hapus</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('') || `<tr><td colspan="7" class="py-10 text-center text-slate-400">Belum ada data reservasi tiket.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. MUTATIONS & MODAL FORMS
+    // =========================================================================
+    function updateShowStatus(id, status) {
+      const item = state.shows.find((s) => s.id === id);
+      if (item) { item.status = status; saveState(); renderAll(); showToast('Status pentas diperbarui.'); }
+    }
+
+    function updateCrewStatus(id, status) {
+      const item = state.crew.find((c) => c.id === id);
+      if (item) { item.rehearsalStatus = status; saveState(); renderAll(); showToast('Status latihan kru diperbarui.'); }
+    }
+
+    function updateInventoryCondition(id, condition) {
+      const item = state.inventory.find((i) => i.id === id);
+      if (item) { item.condition = condition; saveState(); renderAll(); showToast('Kondisi perlengkapan diperbarui.'); }
+    }
+
+    function updateTicketStatus(id, status) {
+      const item = state.tickets.find((t) => t.id === id);
+      if (item) { item.paymentStatus = status; saveState(); renderAll(); showToast('Status pembayaran diperbarui.'); }
+    }
+
+    function deleteItem(collection, id) {
+      state[collection] = state[collection].filter((x) => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('Data dihapus.');
+    }
+
+    function deleteTicket(id) {
+      const tkt = state.tickets.find((x) => x.id === id);
+      if (tkt) {
+        const show = getShowById(tkt.showId);
+        if (show && tkt.paymentStatus !== 'Batal') {
+          show.seatsBooked = Math.max(0, Number(show.seatsBooked) - Number(tkt.seats));
+        }
+      }
+      deleteItem('tickets', id);
+    }
+
+    function openModal(type) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const titleEl = document.getElementById('modal-title');
+      const formEl = document.getElementById('modal-form');
+      formEl.dataset.type = type;
+
+      const inputCls = 'w-full bg-stage-850 border border-stage-700 focus:border-spotlight-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none';
+      const labelCls = 'block text-xs font-medium text-slate-300 mb-1';
+
+      if (type === 'show') {
+        titleEl.textContent = 'Tambah Jadwal Pementasan';
+        formEl.innerHTML = `
+          <div><label class="${labelCls}">Judul Pentas</label><input name="title" required placeholder="Contoh: Malam di Balik Tirai" class="${inputCls}" /></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Genre / Kategori</label><input name="genre" required placeholder="Drama / Tari / Musik" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">Studio / Panggung</label><input name="stage" required value="Teater Utama (240 Kursi)" class="${inputCls}" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Tanggal</label><input type="date" name="date" required value="2026-12-20" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">Jam Mulai</label><input type="time" name="time" required value="19:30" class="${inputCls}" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Harga Tiket (IDR)</label><input type="number" name="price" min="0" step="5000" required value="100000" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">Kapasitas Kursi</label><input type="number" name="seatsTotal" min="1" required value="150" class="${inputCls}" /></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">Simpan Pentas</button>
+          </div>
+        `;
+      } else if (type === 'crew') {
+        titleEl.textContent = 'Tambah Kru / Pemeran';
+        formEl.innerHTML = `
+          <div><label class="${labelCls}">Nama Lengkap</label><input name="name" required placeholder="Nama kru atau aktor" class="${inputCls}" /></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Peran</label><input name="role" required placeholder="Contoh: Penata Musik" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">Divisi</label>
+              <select name="dept" class="${inputCls}">
+                <option>Penyutradaraan</option><option>Pemeran</option><option>Tata Artistik</option><option>Musik & Gerak</option><option>Produksi</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Produksi</label><input name="production" required value="${escapeHTML(state.shows[0]?.title || 'Produksi Teater')}" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">Kontak (HP/WA)</label><input name="contact" required placeholder="0812-xxxx-xxxx" class="${inputCls}" /></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">Simpan Kru</button>
+          </div>
+        `;
+      } else if (type === 'inventory') {
+        titleEl.textContent = 'Tambah Perlengkapan Panggung';
+        formEl.innerHTML = `
+          <div><label class="${labelCls}">Nama Barang</label><input name="name" required placeholder="Contoh: Spot Lamp 1000W" class="${inputCls}" /></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Kategori</label>
+              <select name="category" class="${inputCls}">
+                <option>Tata Cahaya</option><option>Kostum</option><option>Audio</option><option>Properti</option><option>Set Panggung</option>
+              </select>
+            </div>
+            <div><label class="${labelCls}">Jumlah (Unit)</label><input type="number" name="qty" min="1" required value="1" class="${inputCls}" /></div>
+          </div>
+          <div><label class="${labelCls}">Lokasi Penyimpanan</label><input name="location" required placeholder="Contoh: Gudang Properti B" class="${inputCls}" /></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">Simpan Item</button>
+          </div>
+        `;
+      } else if (type === 'ticket') {
+        titleEl.textContent = 'Reservasi Tiket Baru';
+        const showOptions = state.shows.map((s) => `<option value="${s.id}">${escapeHTML(s.title)} (${formatIDR(s.price)})</option>`).join('');
+        formEl.innerHTML = `
+          <div><label class="${labelCls}">Nama Penonton / Komunitas</label><input name="buyer" required placeholder="Nama pemesan" class="${inputCls}" /></div>
+          <div><label class="${labelCls}">Pilih Pementasan</label><select name="showId" class="${inputCls}">${showOptions}</select></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="${labelCls}">Jumlah Kursi</label><input type="number" name="seats" min="1" required value="2" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">Status Pembayaran</label>
+              <select name="paymentStatus" class="${inputCls}">
+                <option>Lunas</option><option>Pending</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">Buat Reservasi</button>
+          </div>
+        `;
+      }
+
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    document.getElementById('modal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const type = e.target.dataset.type;
+      const fd = new FormData(e.target);
+      const id = String(Date.now());
+
+      if (type === 'show') {
+        state.shows.unshift({
+          id,
+          title: fd.get('title').trim(),
+          genre: fd.get('genre').trim(),
+          stage: fd.get('stage').trim(),
+          date: fd.get('date'),
+          time: fd.get('time'),
+          price: Number(fd.get('price') || 0),
+          seatsTotal: Number(fd.get('seatsTotal') || 100),
+          seatsBooked: 0,
+          status: 'Terjadwal'
+        });
+        state.activeTab = 'shows';
+        showToast('Jadwal pentas ditambahkan.');
+      } else if (type === 'crew') {
+        state.crew.unshift({
+          id,
+          name: fd.get('name').trim(),
+          role: fd.get('role').trim(),
+          dept: fd.get('dept'),
+          production: fd.get('production').trim(),
+          contact: fd.get('contact').trim(),
+          rehearsalStatus: 'Reading'
+        });
+        state.activeTab = 'crew';
+        showToast('Kru baru ditambahkan.');
+      } else if (type === 'inventory') {
+        state.inventory.unshift({
+          id,
+          name: fd.get('name').trim(),
+          category: fd.get('category'),
+          qty: Number(fd.get('qty') || 1),
+          location: fd.get('location').trim(),
+          condition: 'Baik'
+        });
+        state.activeTab = 'inventory';
+        showToast('Perlengkapan ditambahkan.');
+      } else if (type === 'ticket') {
+        const showId = fd.get('showId');
+        const seats = Number(fd.get('seats') || 1);
+        const paymentStatus = fd.get('paymentStatus');
+        const show = getShowById(showId);
+
+        if (show && paymentStatus !== 'Batal') {
+          show.seatsBooked = Math.min(Number(show.seatsTotal), Number(show.seatsBooked) + seats);
+        }
+
+        state.tickets.unshift({
+          id,
+          code: 'TKT-' + Math.floor(100 + Math.random() * 900),
+          buyer: fd.get('buyer').trim(),
+          showId,
+          seats,
+          paymentStatus
+        });
+        state.activeTab = 'tickets';
+        showToast('Reservasi tiket tersimpan.');
+      }
+
+      saveState();
+      closeModal();
+      renderAll();
+    });
+
+    // Search sync
+    ['global-search', 'mobile-search'].forEach((inputId) => {
+      document.getElementById(inputId)?.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderAll();
+      });
+    });
+
+    // Close modal on backdrop click
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    // Initial render
+    renderAll();
+  </script>
 </body>
 </html>
