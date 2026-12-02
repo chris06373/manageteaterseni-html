@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CJ Tech - Manajemen Teater Seni</title>
+  <title>CJ Tech - Theater Arts Management</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            serif: ['Playfair Display', 'serif'],
+            sans: ['Inter', 'Noto Sans SC', 'Noto Sans TC', 'sans-serif'],
+            serif: ['Playfair Display', 'Noto Sans SC', 'Noto Sans TC', 'serif'],
           },
           colors: {
             stage: {
@@ -58,17 +58,31 @@
         </div>
         <div>
           <span class="font-serif font-bold text-lg tracking-wide text-white block leading-none">PanggungRasa</span>
-          <span class="text-[11px] text-slate-400 tracking-wider uppercase">Theater Studio OS</span>
+          <span id="brand-sub" class="text-[11px] text-slate-400 tracking-wider uppercase">Theater Studio OS</span>
         </div>
       </div>
 
       <nav id="desktop-nav" class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto"></nav>
 
-      <div class="p-4 border-t border-stage-800 space-y-2">
-        <button onclick="resetDemoData()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 bg-stage-850 hover:bg-stage-800 border border-stage-700/60 transition cursor-pointer">
-          <span>↻</span> Reset Data Contoh
+      <!-- Language & Accent Preferences -->
+      <div class="p-4 border-t border-stage-800 space-y-3">
+        <div>
+          <label id="pref-lang-label" for="sidebar-lang" class="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1">Language</label>
+          <select id="sidebar-lang" onchange="setLanguage(this.value)" class="w-full bg-stage-850 border border-stage-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-spotlight-400/70">
+            <option value="en">English</option>
+            <option value="zh">Mandarin (中文)</option>
+          </select>
+        </div>
+
+        <div>
+          <label id="pref-accent-label" for="sidebar-accent" class="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1">Accent / Variant</label>
+          <select id="sidebar-accent" onchange="setAccent(this.value)" class="w-full bg-stage-850 border border-stage-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-spotlight-400/70"></select>
+        </div>
+
+        <button id="reset-btn" onclick="clearAllData()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 bg-stage-850 hover:bg-stage-800 border border-stage-700/60 transition cursor-pointer">
+          <span>↻</span> <span id="reset-btn-text">Clear All Data</span>
         </button>
-        <p class="text-[11px] text-center text-slate-500">Tersimpan otomatis di browser</p>
+        <p id="auto-save-note" class="text-[11px] text-center text-slate-500">Auto-saved in browser</p>
       </div>
     </aside>
 
@@ -76,32 +90,42 @@
     <div class="flex-1 md:pl-64 lg:pl-72 flex flex-col min-h-screen pb-20 md:pb-8">
 
       <!-- Top Header -->
-      <header class="sticky top-0 z-20 h-16 bg-stage-950/85 backdrop-blur-md border-b border-stage-800/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="md:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-curtain-500 to-spotlight-500 flex items-center justify-center font-serif font-bold text-white">P</div>
-          <div>
-            <h1 id="page-title" class="text-lg sm:text-xl font-bold text-white leading-tight">Ringkasan</h1>
-            <p id="page-subtitle" class="text-xs text-slate-400 hidden sm:block">Pantau jadwal pentas, kru produksi, properti, dan tiket</p>
+      <header class="sticky top-0 z-20 min-h-16 bg-stage-950/85 backdrop-blur-md border-b border-stage-800/80 px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="md:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-curtain-500 to-spotlight-500 flex items-center justify-center font-serif font-bold text-white shrink-0">P</div>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-base sm:text-xl font-bold text-white leading-tight truncate">Overview</h1>
+            <p id="page-subtitle" class="text-xs text-slate-400 hidden sm:block truncate"></p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <div class="relative hidden sm:block">
-            <input id="global-search" type="text" placeholder="Cari pentas, kru, tiket..."
-              class="w-52 lg:w-64 bg-stage-900 border border-stage-800 focus:border-spotlight-400/70 rounded-xl pl-3.5 pr-8 py-1.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition" />
+            <input id="global-search" type="text"
+              class="w-44 lg:w-60 bg-stage-900 border border-stage-800 focus:border-spotlight-400/70 rounded-xl pl-3.5 pr-8 py-1.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition" />
             <span class="absolute right-2.5 top-2 text-slate-500 text-xs">⌕</span>
           </div>
+
+          <!-- Compact Mobile / Tablet Language & Accent Controls -->
+          <div class="flex md:hidden items-center gap-1.5">
+            <select id="header-lang" onchange="setLanguage(this.value)" aria-label="Language" class="bg-stage-900 border border-stage-800 rounded-lg px-2 py-1.5 text-xs text-slate-100 outline-none">
+              <option value="en">EN</option>
+              <option value="zh">中文</option>
+            </select>
+            <select id="header-accent" onchange="setAccent(this.value)" aria-label="Accent" class="bg-stage-900 border border-stage-800 rounded-lg px-2 py-1.5 text-xs text-slate-100 outline-none max-w-[92px]"></select>
+          </div>
+
           <button id="primary-action-btn" onclick="openPrimaryModal()"
-            class="inline-flex items-center gap-1.5 bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-md shadow-spotlight-500/15 transition cursor-pointer">
+            class="inline-flex items-center gap-1.5 bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold text-xs sm:text-sm px-3 sm:px-3.5 py-2 rounded-xl shadow-md shadow-spotlight-500/15 transition cursor-pointer">
             <span>+</span>
-            <span id="primary-action-label">Pentas Baru</span>
+            <span id="primary-action-label">New Show</span>
           </button>
         </div>
       </header>
 
       <!-- Mobile Search Bar -->
       <div class="sm:hidden px-4 pt-3">
-        <input id="mobile-search" type="text" placeholder="Cari pentas, kru, tiket..."
+        <input id="mobile-search" type="text"
           class="w-full bg-stage-900 border border-stage-800 focus:border-spotlight-400/70 rounded-xl px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 outline-none transition" />
       </div>
 
@@ -115,7 +139,7 @@
 
   <!-- Modal Backdrop & Dialog -->
   <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs items-center justify-center p-4">
-    <div id="modal-panel" class="w-full max-w-lg bg-stage-900 border border-stage-700 rounded-2xl shadow-2xl overflow-hidden animate-fadeIn">
+    <div id="modal-panel" class="w-full max-w-lg bg-stage-900 border border-stage-700 rounded-2xl shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4 border-b border-stage-800">
         <h3 id="modal-title" class="text-base sm:text-lg font-bold text-white">Form</h3>
         <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl leading-none px-1 cursor-pointer">&times;</button>
@@ -129,55 +153,392 @@
 
   <script>
     // =========================================================================
-    // 1. STATE & INITIAL SEED DATA
+    // 1. STATE (NO DUMMY DATA) & LANGUAGE / ACCENT PREFERENCES
     // =========================================================================
-    const STORAGE_KEY = 'panggungrasa_theater_v1';
+    const STORAGE_KEY = 'panggungrasa_theater_v2';
 
-    const NAV_ITEMS = [
-      { id: 'dashboard', label: 'Ringkasan', shortLabel: 'Beranda', icon: '◈', actionLabel: 'Pentas Baru', modalType: 'show' },
-      { id: 'shows', label: 'Jadwal Pentas', shortLabel: 'Pentas', icon: '🎭', actionLabel: 'Pentas Baru', modalType: 'show' },
-      { id: 'crew', label: 'Produksi & Kru', shortLabel: 'Kru', icon: '🎬', actionLabel: 'Tambah Kru', modalType: 'crew' },
-      { id: 'inventory', label: 'Inventaris Panggung', shortLabel: 'Properti', icon: '💡', actionLabel: 'Tambah Item', modalType: 'inventory' },
-      { id: 'tickets', label: 'Tiket & Reservasi', shortLabel: 'Tiket', icon: '🎟', actionLabel: 'Reservasi Baru', modalType: 'ticket' },
-    ];
+    const ACCENT_OPTIONS = {
+      en: [
+        { value: 'en-US', label: 'American (US)' },
+        { value: 'en-GB', label: 'British (UK)' },
+      ],
+      zh: [
+        { value: 'zh-CN', label: 'Mainland / Simplified (简体·普通话)' },
+        { value: 'zh-TW', label: 'Taiwan / Traditional (繁體·國語)' },
+      ],
+    };
 
-    const DEFAULT_STATE = {
+    const I18N = {
+      en: {
+        docTitle: 'CJ Tech - Theater Arts Management',
+        brandSub: 'Theater Studio OS',
+        langLabel: 'Language',
+        accentLabel: 'Accent / Variant',
+        clearData: 'Clear All Data',
+        autoSave: 'Preferences & records saved locally',
+        searchPlaceholder: 'Search shows, crew, tickets...',
+        nav: {
+          dashboard: { label: 'Overview', shortLabel: 'Home', icon: '◈', actionLabel: 'New Show', modalType: 'show', subtitle: 'Track performances, production crew, stage gear, and tickets' },
+          shows: { label: 'Show Schedule', shortLabel: 'Shows', icon: '🎭', actionLabel: 'New Show', modalType: 'show', subtitle: 'Manage upcoming and completed stage performances' },
+          crew: { label: 'Production & Crew', shortLabel: 'Crew', icon: '🎬', actionLabel: 'Add Crew', modalType: 'crew', subtitle: 'Coordinate cast, directors, and rehearsal readiness' },
+          inventory: { label: 'Stage Inventory', shortLabel: 'Props', icon: '💡', actionLabel: 'Add Item', modalType: 'inventory', subtitle: 'Monitor lighting, costumes, audio, and stage props' },
+          tickets: { label: 'Tickets & Bookings', shortLabel: 'Tickets', icon: '🎟', actionLabel: 'New Booking', modalType: 'ticket', subtitle: 'Manage audience reservations and payment status' },
+        },
+        kpi: {
+          occupancy: 'Seat Occupancy',
+          seatsUnit: 'seats',
+          revenue: 'Ticket Revenue',
+          transactionsUnit: 'bookings',
+          revenueSub: 'Paid & pending reservations',
+          crewReady: 'Crew Ready',
+          readyBadge: 'Show Ready',
+          crewSub: 'Cast, directors & tech team',
+          needsRepair: 'Needs Repair',
+          ofItems: 'of',
+          itemsUnit: 'items',
+          repairSub: 'Props, costumes, lights & audio',
+        },
+        dash: {
+          upcomingTitle: 'Upcoming Performances',
+          upcomingSub: 'Active and scheduled shows',
+          viewAll: 'View all →',
+          noUpcoming: 'No scheduled performances yet. Add a show to get started.',
+          perTicket: '/ ticket',
+          rehearsalTitle: 'Crew Rehearsal Status',
+          rehearsalSub: 'Latest production team updates',
+          noCrewDash: 'No crew members added yet.',
+          stageNotesTitle: 'Stage Notes',
+          manageLink: 'Manage',
+          repairAlert: (n) => `${n} item(s) marked <strong class="text-rose-300">Needs Repair</strong> before opening night.`,
+          allClearNote: 'No repair alerts logged at this time.',
+        },
+        showsView: {
+          showing: 'Showing',
+          unit: 'performance(s)',
+          addBtn: '+ Add Show Schedule',
+          sold: 'Booked',
+          empty: 'No matching performances found. Click "+ New Show" to add one.',
+        },
+        crewView: {
+          heading: 'Production Cast & Crew',
+          addBtn: '+ Add Crew',
+          colName: 'Name',
+          colRole: 'Role & Dept',
+          colProd: 'Production',
+          colStatus: 'Rehearsal Status',
+          colContact: 'Contact',
+          colAction: 'Action',
+          empty: 'No crew records found.',
+        },
+        inventoryView: {
+          qtyLabel: 'Quantity',
+          unit: 'units',
+          locLabel: 'Location',
+          empty: 'No stage inventory items found.',
+        },
+        ticketsView: {
+          heading: 'Ticket Bookings & Sales',
+          addBtn: '+ New Booking',
+          colCode: 'Code',
+          colBuyer: 'Guest / Group',
+          colShow: 'Performance',
+          colSeats: 'Seats',
+          colTotal: 'Total',
+          colStatus: 'Status',
+          colAction: 'Action',
+          deletedShow: 'Removed Show',
+          empty: 'No ticket bookings recorded yet.',
+        },
+        status: {
+          'Scheduled': 'Scheduled',
+          'Running': 'Running',
+          'Completed': 'Completed',
+          'Reading': 'Reading',
+          'Blocking': 'Blocking',
+          'Dress Rehearsal': 'Dress Rehearsal',
+          'Show Ready': 'Show Ready',
+          'Good': 'Good',
+          'In Use': 'In Use',
+          'Needs Repair': 'Needs Repair',
+          'Paid': 'Paid',
+          'Pending': 'Pending',
+          'Cancelled': 'Cancelled',
+        },
+        actions: {
+          delete: 'Delete',
+          cancel: 'Cancel',
+        },
+        modals: {
+          showTitle: 'Add Performance Schedule',
+          showFields: {
+            title: 'Show Title',
+            titlePh: 'e.g., Midnight Curtain Call',
+            genre: 'Genre / Category',
+            genrePh: 'Drama / Dance / Musical',
+            stage: 'Venue / Stage',
+            stageDefault: 'Main Stage',
+            date: 'Date',
+            time: 'Start Time',
+            price: 'Ticket Price',
+            seatsTotal: 'Seat Capacity',
+            submit: 'Save Show',
+          },
+          crewTitle: 'Add Crew / Cast Member',
+          crewFields: {
+            name: 'Full Name',
+            namePh: 'Cast or crew member name',
+            role: 'Role',
+            rolePh: 'e.g., Lighting Designer',
+            dept: 'Department',
+            depts: ['Directing', 'Cast', 'Set & Design', 'Music & Movement', 'Production'],
+            production: 'Production',
+            productionPh: 'Production title',
+            contact: 'Contact',
+            contactPh: 'Phone or messaging handle',
+            submit: 'Save Crew',
+          },
+          inventoryTitle: 'Add Stage Equipment',
+          inventoryFields: {
+            name: 'Item Name',
+            namePh: 'e.g., 1000W Spotlight',
+            category: 'Category',
+            categories: ['Lighting', 'Costumes', 'Audio', 'Props', 'Set Pieces'],
+            qty: 'Quantity (Units)',
+            location: 'Storage Location',
+            locationPh: 'e.g., Backstage Rack B',
+            submit: 'Save Item',
+          },
+          ticketTitle: 'New Ticket Booking',
+          ticketFields: {
+            buyer: 'Guest / Organization',
+            buyerPh: 'Booking name',
+            show: 'Select Performance',
+            noShowOption: 'Create a show first',
+            seats: 'Number of Seats',
+            payment: 'Payment Status',
+            submit: 'Create Booking',
+          },
+        },
+        toast: {
+          dataCleared: 'All stored data and records cleared.',
+          langChanged: (langName, accentLabel) => `Language: ${langName} (${accentLabel})`,
+          showUpdated: 'Show status updated.',
+          crewUpdated: 'Rehearsal status updated.',
+          invUpdated: 'Equipment condition updated.',
+          ticketUpdated: 'Booking status updated.',
+          deleted: 'Record removed.',
+          showAdded: 'Show schedule added.',
+          crewAdded: 'Crew member added.',
+          invAdded: 'Equipment item added.',
+          ticketAdded: 'Ticket booking saved.',
+          needShowFirst: 'Please add a performance before booking tickets.',
+        },
+      },
+      zh: {
+        docTitle: 'CJ Tech - 剧场艺术管理系统',
+        brandSub: '剧场制作中枢',
+        langLabel: '语言 / 語言',
+        accentLabel: '口音与地区偏好',
+        clearData: '清空所有数据',
+        autoSave: '偏好与数据已自动保存在浏览器',
+        searchPlaceholder: '搜索演出、剧组、票务...',
+        nav: {
+          dashboard: { label: '总览仪表盘', shortLabel: '总览', icon: '◈', actionLabel: '新建演出', modalType: 'show', subtitle: '掌握排期、剧组进度、舞美器材与票务情况' },
+          shows: { label: '演出排期', shortLabel: '演出', icon: '🎭', actionLabel: '新建演出', modalType: 'show', subtitle: '管理即将上演与已结束的剧场演出' },
+          crew: { label: '剧组与演职员', shortLabel: '剧组', icon: '🎬', actionLabel: '添加成员', modalType: 'crew', subtitle: '协调导演、演员及排练准备状态' },
+          inventory: { label: '舞美器材库', shortLabel: '道具', icon: '💡', actionLabel: '添加器材', modalType: 'inventory', subtitle: '追踪灯光、服装、音响与舞台道具状态' },
+          tickets: { label: '票务与预订', shortLabel: '票务', icon: '🎟', actionLabel: '新增订票', modalType: 'ticket', subtitle: '管理观众订座信息与付款状态' },
+        },
+        kpi: {
+          occupancy: '座位上座率',
+          seatsUnit: '席',
+          revenue: '票房收入',
+          transactionsUnit: '笔订单',
+          revenueSub: '含已付款与待付款预订',
+          crewReady: '演职员就绪',
+          readyBadge: '可登台',
+          crewSub: '导演、演员与技术团队',
+          needsRepair: '待维修器材',
+          ofItems: '共',
+          itemsUnit: '项',
+          repairSub: '道具、服装、灯光与音响',
+        },
+        dash: {
+          upcomingTitle: '近期演出排期',
+          upcomingSub: '进行中与即将上演的场次',
+          viewAll: '查看全部 →',
+          noUpcoming: '暂无排期演出，请先添加演出场次。',
+          perTicket: '/ 张',
+          rehearsalTitle: '剧组排练状态',
+          rehearsalSub: '团队最新排练进度',
+          noCrewDash: '暂无演职员记录。',
+          stageNotesTitle: '舞台提示',
+          manageLink: '管理',
+          repairAlert: (n) => `演出前有 <strong class="text-rose-300">${n}</strong> 项器材标记为<strong class="text-rose-300">待维修</strong>。`,
+          allClearNote: '目前没有待维修的器材提示。',
+        },
+        showsView: {
+          showing: '当前显示',
+          unit: '场演出',
+          addBtn: '+ 添加演出排期',
+          sold: '已订',
+          empty: '未找到匹配的演出，点击“+ 新建演出”进行添加。',
+        },
+        crewView: {
+          heading: '演职员名单',
+          addBtn: '+ 添加成员',
+          colName: '姓名',
+          colRole: '职位与部门',
+          colProd: '所属剧目',
+          colStatus: '排练阶段',
+          colContact: '联系方式',
+          colAction: '操作',
+          empty: '暂无演职员记录。',
+        },
+        inventoryView: {
+          qtyLabel: '数量',
+          unit: '件',
+          locLabel: '存放位置',
+          empty: '未找到舞美器材记录。',
+        },
+        ticketsView: {
+          heading: '票务预订记录',
+          addBtn: '+ 新增订票',
+          colCode: '票号',
+          colBuyer: '观众 / 团体',
+          colShow: '演出剧目',
+          colSeats: '座位数',
+          colTotal: '合计',
+          colStatus: '状态',
+          colAction: '操作',
+          deletedShow: '演出已删除',
+          empty: '暂无票务预订记录。',
+        },
+        status: {
+          'Scheduled': '已排期',
+          'Running': '演出中',
+          'Completed': '已结束',
+          'Reading': '围读',
+          'Blocking': '走位排练',
+          'Dress Rehearsal': '彩排',
+          'Show Ready': '可登台',
+          'Good': '良好',
+          'In Use': '使用中',
+          'Needs Repair': '待维修',
+          'Paid': '已付款',
+          'Pending': '待付款',
+          'Cancelled': '已取消',
+        },
+        actions: {
+          delete: '删除',
+          cancel: '取消',
+        },
+        modals: {
+          showTitle: '添加演出排期',
+          showFields: {
+            title: '演出名称',
+            titlePh: '例如：幕起夜未眠',
+            genre: '剧种 / 类型',
+            genrePh: '话剧 / 舞蹈 / 音乐剧',
+            stage: '剧场 / 舞台',
+            stageDefault: '主剧场',
+            date: '演出日期',
+            time: '开演时间',
+            price: '票价',
+            seatsTotal: '座位数上限',
+            submit: '保存演出',
+          },
+          crewTitle: '添加演职员',
+          crewFields: {
+            name: '姓名',
+            namePh: '演员或工作人员姓名',
+            role: '职务',
+            rolePh: '例如：灯光设计',
+            dept: '部门',
+            depts: ['导演组', '演员组', '舞美设计', '音乐与形体', '制作统筹'],
+            production: '所属剧目',
+            productionPh: '剧目名称',
+            contact: '联系方式',
+            contactPh: '电话或通讯账号',
+            submit: '保存成员',
+          },
+          inventoryTitle: '添加舞美器材',
+          inventoryFields: {
+            name: '器材名称',
+            namePh: '例如：1000W 聚光灯',
+            category: '类别',
+            categories: ['灯光', '服装', '音响', '道具', '布景'],
+            qty: '数量（件）',
+            location: '存放位置',
+            locationPh: '例如：后台 B 区货架',
+            submit: '保存器材',
+          },
+          ticketTitle: '新增票务预订',
+          ticketFields: {
+            buyer: '观众 / 团体名称',
+            buyerPh: '预订人或团体',
+            show: '选择演出',
+            noShowOption: '请先添加演出',
+            seats: '订座数量',
+            payment: '付款状态',
+            submit: '确认预订',
+          },
+        },
+        toast: {
+          dataCleared: '已清空所有存储数据。',
+          langChanged: (langName, accentLabel) => `已切换：${langName}（${accentLabel}）`,
+          showUpdated: '演出状态已更新。',
+          crewUpdated: '排练状态已更新。',
+          invUpdated: '器材状态已更新。',
+          ticketUpdated: '订票状态已更新。',
+          deleted: '记录已删除。',
+          showAdded: '演出排期已添加。',
+          crewAdded: '演职员已添加。',
+          invAdded: '舞美器材已添加。',
+          ticketAdded: '票务预订已保存。',
+          needShowFirst: '请先添加一场演出再进行订票。',
+        },
+      },
+    };
+
+    const EMPTY_STATE = {
       activeTab: 'dashboard',
       searchQuery: '',
-      shows: [
-        { id: 's1', title: 'Senja di Kota Tua', genre: 'Drama Musikal', date: '2026-12-12', time: '19:30', stage: 'Teater Utama (240 Kursi)', price: 125000, seatsTotal: 240, seatsBooked: 198, status: 'Terjadwal' },
-        { id: 's2', title: 'Monolog Bayang-Bayang', genre: 'Teater Eksperimental', date: '2026-12-18', time: '20:00', stage: 'Blackbox Studio (80 Kursi)', price: 75000, seatsTotal: 80, seatsBooked: 64, status: 'Terjadwal' },
-        { id: 's3', title: 'Kidung Tanah Air', genre: 'Tari & Teater Tradisional', date: '2026-11-24', time: '19:00', stage: 'Teater Utama (240 Kursi)', price: 100000, seatsTotal: 240, seatsBooked: 232, status: 'Selesai' },
-      ],
-      crew: [
-        { id: 'c1', name: 'Raka Pratama', role: 'Sutradara Utama', dept: 'Penyutradaraan', production: 'Senja di Kota Tua', rehearsalStatus: 'Gladi Bersih', contact: '0812-3400-1122' },
-        { id: 'c2', name: 'Nadia Kusuma', role: 'Pemeran Utama (Sora)', dept: 'Pemeran', production: 'Senja di Kota Tua', rehearsalStatus: 'Siap Pentas', contact: '0813-8890-4410' },
-        { id: 'c3', name: 'Bima Sakti', role: 'Penata Cahaya & Proyeksi', dept: 'Tata Artistik', production: 'Monolog Bayang-Bayang', rehearsalStatus: 'Blocking', contact: '0856-7712-9003' },
-        { id: 'c4', name: 'Tari Wulandari', role: 'Koreografer & Penata Gerak', dept: 'Musik & Gerak', production: 'Kidung Tanah Air', rehearsalStatus: 'Siap Pentas', contact: '0819-2201-5567' },
-      ],
-      inventory: [
-        { id: 'i1', name: 'Lampu PAR LED RGBW 18x15W', category: 'Tata Cahaya', qty: 16, location: 'Grid Utama A', condition: 'Baik' },
-        { id: 'i2', name: 'Kostum Era 1950-an (Set)', category: 'Kostum', qty: 24, location: 'Ruang Rias 1', condition: 'Dipakai' },
-        { id: 'i3', name: 'Microphone Wireless Handheld', category: 'Audio', qty: 8, location: 'Kontrol Booth', condition: 'Baik' },
-        { id: 'i4', name: 'Meja Kayu Antik & Koper Kulit', category: 'Properti', qty: 5, location: 'Gudang Belakang', condition: 'Perlu Perbaikan' },
-      ],
-      tickets: [
-        { id: 't1', buyer: 'Komunitas Sastra Jakarta', showId: 's1', seats: 25, paymentStatus: 'Lunas', code: 'TKT-801' },
-        { id: 't2', buyer: 'Ayu Lestari', showId: 's1', seats: 4, paymentStatus: 'Lunas', code: 'TKT-802' },
-        { id: 't3', buyer: 'Dimas Aditya', showId: 's2', seats: 2, paymentStatus: 'Pending', code: 'TKT-803' },
-        { id: 't4', buyer: 'Sanggar Budaya Nusantara', showId: 's3', seats: 40, paymentStatus: 'Lunas', code: 'TKT-804' },
-      ]
+      preferences: {
+        lang: 'en',
+        accent: 'en-US',
+      },
+      shows: [],
+      crew: [],
+      inventory: [],
+      tickets: [],
     };
 
     let state = loadState();
 
+    function normalizePreferences(prefs) {
+      const lang = prefs?.lang === 'zh' ? 'zh' : 'en';
+      const validAccents = ACCENT_OPTIONS[lang].map((a) => a.value);
+      const accent = validAccents.includes(prefs?.accent) ? prefs.accent : ACCENT_OPTIONS[lang][0].value;
+      return { lang, accent };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        if (!raw) return structuredClone(EMPTY_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          activeTab: parsed.activeTab || 'dashboard',
+          searchQuery: parsed.searchQuery || '',
+          preferences: normalizePreferences(parsed.preferences),
+          shows: Array.isArray(parsed.shows) ? parsed.shows : [],
+          crew: Array.isArray(parsed.crew) ? parsed.crew : [],
+          inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+          tickets: Array.isArray(parsed.tickets) ? parsed.tickets : [],
+        };
       } catch {
-        return structuredClone(DEFAULT_STATE);
+        return structuredClone(EMPTY_STATE);
       }
     }
 
@@ -185,27 +546,89 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function resetDemoData() {
-      state = structuredClone(DEFAULT_STATE);
+    function clearAllData() {
+      const keepPrefs = normalizePreferences(state.preferences);
+      state = {
+        ...structuredClone(EMPTY_STATE),
+        preferences: keepPrefs,
+      };
       saveState();
       renderAll();
-      showToast('Data contoh berhasil dipulihkan.');
+      showToast(t().toast.dataCleared);
+    }
+
+    function t() {
+      return I18N[state.preferences.lang] || I18N.en;
+    }
+
+    function getAccentLabel(lang, accentCode) {
+      const found = (ACCENT_OPTIONS[lang] || []).find((a) => a.value === accentCode);
+      return found ? found.label : accentCode;
+    }
+
+    function setLanguage(lang) {
+      const nextLang = lang === 'zh' ? 'zh' : 'en';
+      const defaultAccent = ACCENT_OPTIONS[nextLang][0].value;
+      state.preferences = { lang: nextLang, accent: defaultAccent };
+      saveState();
+      renderAll();
+      const langDisplay = nextLang === 'zh' ? 'Mandarin / 中文' : 'English';
+      showToast(t().toast.langChanged(langDisplay, getAccentLabel(nextLang, defaultAccent)));
+    }
+
+    function setAccent(accentCode) {
+      const { lang } = state.preferences;
+      const allowed = ACCENT_OPTIONS[lang].map((a) => a.value);
+      if (!allowed.includes(accentCode)) return;
+      state.preferences.accent = accentCode;
+      saveState();
+      renderAll();
+      const langDisplay = lang === 'zh' ? 'Mandarin / 中文' : 'English';
+      showToast(t().toast.langChanged(langDisplay, getAccentLabel(lang, accentCode)));
     }
 
     // =========================================================================
-    // 2. HELPERS & FORMATTERS
+    // 2. HELPERS & FORMATTERS (ADAPTED TO LANGUAGE & ACCENT)
     // =========================================================================
-    const formatIDR = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num || 0);
+    function formatCurrency(num) {
+      const val = Number(num || 0);
+      const { lang, accent } = state.preferences;
+      if (lang === 'zh') {
+        const currency = accent === 'zh-TW' ? 'TWD' : 'CNY';
+        return new Intl.NumberFormat(accent, {
+          style: 'currency',
+          currency,
+          maximumFractionDigits: 0,
+        }).format(val);
+      }
+      const currency = accent === 'en-GB' ? 'GBP' : 'USD';
+      return new Intl.NumberFormat(accent, {
+        style: 'currency',
+        currency,
+        maximumFractionDigits: 2,
+      }).format(val);
+    }
 
-    const formatDateID = (dateStr) => {
+    function formatDate(dateStr) {
       if (!dateStr) return '-';
       const d = new Date(dateStr + 'T00:00:00');
-      return isNaN(d) ? dateStr : d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-    };
+      if (isNaN(d)) return dateStr;
+      const { lang, accent } = state.preferences;
+      const opts = lang === 'zh'
+        ? { year: 'numeric', month: 'short', day: 'numeric', weekday: 'short' }
+        : { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
+      return d.toLocaleDateString(accent, opts);
+    }
 
-    const escapeHTML = (str) => String(str ?? '').replace(/[&<>"']/g, (m) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[m]));
+    function statusText(key) {
+      return t().status[key] || key;
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
 
     function getShowById(id) {
       return state.shows.find((s) => s.id === id);
@@ -213,19 +636,19 @@
 
     function badgeClass(status) {
       const map = {
-        'Terjadwal': 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-        'Berlangsung': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-        'Selesai': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-        'Siap Pentas': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-        'Gladi Bersih': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        'Scheduled': 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        'Running': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        'Completed': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        'Show Ready': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        'Dress Rehearsal': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
         'Blocking': 'bg-purple-500/15 text-purple-300 border-purple-500/30',
         'Reading': 'bg-slate-500/15 text-slate-300 border-slate-500/30',
-        'Baik': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-        'Dipakai': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-        'Perlu Perbaikan': 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-        'Lunas': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        'Good': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        'In Use': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        'Needs Repair': 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        'Paid': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
         'Pending': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-        'Batal': 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        'Cancelled': 'bg-rose-500/15 text-rose-300 border-rose-500/30',
       };
       return map[status] || 'bg-slate-700/40 text-slate-300 border-slate-600/40';
     }
@@ -245,19 +668,54 @@
     }
 
     // =========================================================================
-    // 3. NAVIGATION & HEADER RENDERING
+    // 3. NAVIGATION & CHROME RENDERING
     // =========================================================================
+    function getNavItems() {
+      const nav = t().nav;
+      return [
+        { id: 'dashboard', ...nav.dashboard },
+        { id: 'shows', ...nav.shows },
+        { id: 'crew', ...nav.crew },
+        { id: 'inventory', ...nav.inventory },
+        { id: 'tickets', ...nav.tickets },
+      ];
+    }
+
     function setTab(tabId) {
       state.activeTab = tabId;
       saveState();
       renderAll();
     }
 
-    function renderNavigation() {
+    function renderChrome() {
+      const tr = t();
+      const { lang, accent } = state.preferences;
+
+      document.documentElement.lang = accent;
+      document.title = tr.docTitle;
+      document.getElementById('brand-sub').textContent = tr.brandSub;
+      document.getElementById('pref-lang-label').textContent = tr.langLabel;
+      document.getElementById('pref-accent-label').textContent = tr.accentLabel;
+      document.getElementById('reset-btn-text').textContent = tr.clearData;
+      document.getElementById('auto-save-note').textContent = tr.autoSave;
+
+      document.getElementById('sidebar-lang').value = lang;
+      document.getElementById('header-lang').value = lang;
+
+      const accentOptionsHtml = ACCENT_OPTIONS[lang]
+        .map((opt) => `<option value="${opt.value}" ${opt.value === accent ? 'selected' : ''}>${escapeHTML(opt.label)}</option>`)
+        .join('');
+      document.getElementById('sidebar-accent').innerHTML = accentOptionsHtml;
+      document.getElementById('header-accent').innerHTML = accentOptionsHtml;
+
+      document.getElementById('global-search').placeholder = tr.searchPlaceholder;
+      document.getElementById('mobile-search').placeholder = tr.searchPlaceholder;
+
+      const navItems = getNavItems();
       const desktopNav = document.getElementById('desktop-nav');
       const mobileNav = document.getElementById('mobile-nav');
 
-      desktopNav.innerHTML = NAV_ITEMS.map((item) => {
+      desktopNav.innerHTML = navItems.map((item) => {
         const active = state.activeTab === item.id;
         return `
           <button onclick="setTab('${item.id}')"
@@ -267,12 +725,12 @@
                 : 'text-slate-400 hover:text-white hover:bg-stage-850 border border-transparent'
             }">
             <span class="text-base w-5 text-center">${item.icon}</span>
-            <span>${item.label}</span>
+            <span>${escapeHTML(item.label)}</span>
           </button>
         `;
       }).join('');
 
-      mobileNav.innerHTML = NAV_ITEMS.map((item) => {
+      mobileNav.innerHTML = navItems.map((item) => {
         const active = state.activeTab === item.id;
         return `
           <button onclick="setTab('${item.id}')"
@@ -280,18 +738,19 @@
               active ? 'text-spotlight-400' : 'text-slate-400 hover:text-slate-200'
             }">
             <span class="text-base leading-none mb-1">${item.icon}</span>
-            <span class="truncate max-w-full">${item.shortLabel}</span>
+            <span class="truncate max-w-full">${escapeHTML(item.shortLabel)}</span>
           </button>
         `;
       }).join('');
 
-      const currentNav = NAV_ITEMS.find((n) => n.id === state.activeTab) || NAV_ITEMS[0];
+      const currentNav = navItems.find((n) => n.id === state.activeTab) || navItems[0];
       document.getElementById('page-title').textContent = currentNav.label;
+      document.getElementById('page-subtitle').textContent = currentNav.subtitle;
       document.getElementById('primary-action-label').textContent = currentNav.actionLabel;
     }
 
     function openPrimaryModal() {
-      const currentNav = NAV_ITEMS.find((n) => n.id === state.activeTab) || NAV_ITEMS[0];
+      const currentNav = getNavItems().find((n) => n.id === state.activeTab) || getNavItems()[0];
       openModal(currentNav.modalType);
     }
 
@@ -299,7 +758,7 @@
     // 4. VIEW RENDERERS
     // =========================================================================
     function renderAll() {
-      renderNavigation();
+      renderChrome();
       const container = document.getElementById('app-content');
       switch (state.activeTab) {
         case 'shows': container.innerHTML = renderShowsView(); break;
@@ -311,31 +770,32 @@
     }
 
     function renderDashboardView() {
+      const tr = t();
       const totalSeats = state.shows.reduce((acc, s) => acc + Number(s.seatsTotal || 0), 0);
       const bookedSeats = state.shows.reduce((acc, s) => acc + Number(s.seatsBooked || 0), 0);
       const occupancy = totalSeats ? Math.round((bookedSeats / totalSeats) * 100) : 0;
 
-      const revenue = state.tickets.reduce((sum, t) => {
-        if (t.paymentStatus === 'Batal') return sum;
-        const show = getShowById(t.showId);
-        return sum + (show ? Number(show.price) * Number(t.seats) : 0);
+      const revenue = state.tickets.reduce((sum, tk) => {
+        if (tk.paymentStatus === 'Cancelled') return sum;
+        const show = getShowById(tk.showId);
+        return sum + (show ? Number(show.price) * Number(tk.seats) : 0);
       }, 0);
 
-      const readyCrew = state.crew.filter((c) => c.rehearsalStatus === 'Siap Pentas').length;
-      const fixItems = state.inventory.filter((i) => i.condition === 'Perlu Perbaikan').length;
+      const readyCrew = state.crew.filter((c) => c.rehearsalStatus === 'Show Ready').length;
+      const fixItems = state.inventory.filter((i) => i.condition === 'Needs Repair').length;
 
       const upcomingShows = state.shows
-        .filter((s) => s.status !== 'Selesai')
+        .filter((s) => s.status !== 'Completed')
         .sort((a, b) => a.date.localeCompare(b.date));
 
       return `
         <!-- KPI Cards -->
         <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div class="bg-stage-900 border border-stage-800 rounded-2xl p-5">
-            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Okupansi Kursi</p>
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">${escapeHTML(tr.kpi.occupancy)}</p>
             <div class="mt-2 flex items-baseline justify-between">
               <span class="text-2xl sm:text-3xl font-bold text-white">${occupancy}%</span>
-              <span class="text-xs text-spotlight-400 font-medium">${bookedSeats}/${totalSeats} kursi</span>
+              <span class="text-xs text-spotlight-400 font-medium">${bookedSeats}/${totalSeats} ${escapeHTML(tr.kpi.seatsUnit)}</span>
             </div>
             <div class="mt-3 h-1.5 w-full bg-stage-800 rounded-full overflow-hidden">
               <div class="h-full bg-spotlight-400 rounded-full" style="width:${Math.min(occupancy, 100)}%"></div>
@@ -343,43 +803,42 @@
           </div>
 
           <div class="bg-stage-900 border border-stage-800 rounded-2xl p-5">
-            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Pendapatan Tiket</p>
-            <div class="mt-2 flex items-baseline justify-between">
-              <span class="text-xl sm:text-2xl font-bold text-emerald-400">${formatIDR(revenue)}</span>
-              <span class="text-xs text-slate-400">${state.tickets.length} transaksi</span>
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">${escapeHTML(tr.kpi.revenue)}</p>
+            <div class="mt-2 flex items-baseline justify-between gap-2">
+              <span class="text-xl sm:text-2xl font-bold text-emerald-400 truncate">${formatCurrency(revenue)}</span>
+              <span class="text-xs text-slate-400 shrink-0">${state.tickets.length} ${escapeHTML(tr.kpi.transactionsUnit)}</span>
             </div>
-            <p class="mt-3 text-xs text-slate-400">Termasuk reservasi lunas & pending</p>
+            <p class="mt-3 text-xs text-slate-400">${escapeHTML(tr.kpi.revenueSub)}</p>
           </div>
 
           <div class="bg-stage-900 border border-stage-800 rounded-2xl p-5">
-            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Kesiapan Kru</p>
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">${escapeHTML(tr.kpi.crewReady)}</p>
             <div class="mt-2 flex items-baseline justify-between">
               <span class="text-2xl sm:text-3xl font-bold text-white">${readyCrew}/${state.crew.length}</span>
-              <span class="text-xs text-emerald-300 font-medium">Siap Pentas</span>
+              <span class="text-xs text-emerald-300 font-medium">${escapeHTML(tr.kpi.readyBadge)}</span>
             </div>
-            <p class="mt-3 text-xs text-slate-400">Pemeran, sutradara & tim teknis</p>
+            <p class="mt-3 text-xs text-slate-400">${escapeHTML(tr.kpi.crewSub)}</p>
           </div>
 
           <div class="bg-stage-900 border border-stage-800 rounded-2xl p-5">
-            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Perlu Perbaikan</p>
+            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">${escapeHTML(tr.kpi.needsRepair)}</p>
             <div class="mt-2 flex items-baseline justify-between">
               <span class="text-2xl sm:text-3xl font-bold ${fixItems > 0 ? 'text-rose-400' : 'text-emerald-400'}">${fixItems}</span>
-              <span class="text-xs text-slate-400">dari ${state.inventory.length} item</span>
+              <span class="text-xs text-slate-400">${escapeHTML(tr.kpi.ofItems)} ${state.inventory.length} ${escapeHTML(tr.kpi.itemsUnit)}</span>
             </div>
-            <p class="mt-3 text-xs text-slate-400">Properti, kostum, lampu & audio</p>
+            <p class="mt-3 text-xs text-slate-400">${escapeHTML(tr.kpi.repairSub)}</p>
           </div>
         </section>
 
         <!-- Two Column Overview -->
         <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Upcoming Shows -->
           <div class="lg:col-span-2 bg-stage-900 border border-stage-800 rounded-2xl p-5 sm:p-6">
             <div class="flex items-center justify-between mb-4">
               <div>
-                <h2 class="text-base sm:text-lg font-bold text-white">Jadwal Pementasan Terdekat</h2>
-                <p class="text-xs text-slate-400">Pertunjukan aktif & akan datang</p>
+                <h2 class="text-base sm:text-lg font-bold text-white">${escapeHTML(tr.dash.upcomingTitle)}</h2>
+                <p class="text-xs text-slate-400">${escapeHTML(tr.dash.upcomingSub)}</p>
               </div>
-              <button onclick="setTab('shows')" class="text-xs font-semibold text-spotlight-400 hover:underline cursor-pointer">Lihat semua →</button>
+              <button onclick="setTab('shows')" class="text-xs font-semibold text-spotlight-400 hover:underline cursor-pointer">${escapeHTML(tr.dash.viewAll)}</button>
             </div>
 
             <div class="space-y-3">
@@ -390,45 +849,44 @@
                     <div>
                       <div class="flex items-center gap-2 flex-wrap">
                         <span class="font-semibold text-white">${escapeHTML(s.title)}</span>
-                        <span class="text-[11px] px-2 py-0.5 rounded-full border ${badgeClass(s.status)}">${escapeHTML(s.status)}</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full border ${badgeClass(s.status)}">${escapeHTML(statusText(s.status))}</span>
                       </div>
-                      <p class="text-xs text-slate-400 mt-1">${formatDateID(s.date)} • ${escapeHTML(s.time)} WIB • ${escapeHTML(s.stage)}</p>
+                      <p class="text-xs text-slate-400 mt-1">${formatDate(s.date)} • ${escapeHTML(s.time)} • ${escapeHTML(s.stage)}</p>
                     </div>
                     <div class="sm:text-right shrink-0">
-                      <span class="text-xs font-semibold text-spotlight-400">${s.seatsBooked}/${s.seatsTotal} kursi (${pct}%)</span>
-                      <p class="text-xs text-slate-400 mt-0.5">${formatIDR(s.price)} / tiket</p>
+                      <span class="text-xs font-semibold text-spotlight-400">${s.seatsBooked}/${s.seatsTotal} (${pct}%)</span>
+                      <p class="text-xs text-slate-400 mt-0.5">${formatCurrency(s.price)} ${escapeHTML(tr.dash.perTicket)}</p>
                     </div>
                   </div>
                 `;
-              }).join('') : `<p class="text-sm text-slate-400 py-6 text-center">Belum ada jadwal pentas mendatang.</p>`}
+              }).join('') : `<p class="text-sm text-slate-400 py-6 text-center">${escapeHTML(tr.dash.noUpcoming)}</p>`}
             </div>
           </div>
 
-          <!-- Quick Status: Rehearsal & Inventory Alerts -->
           <div class="bg-stage-900 border border-stage-800 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-white mb-1">Status Latihan Kru</h2>
-              <p class="text-xs text-slate-400 mb-4">Update terakhir tim produksi</p>
+              <h2 class="text-base sm:text-lg font-bold text-white mb-1">${escapeHTML(tr.dash.rehearsalTitle)}</h2>
+              <p class="text-xs text-slate-400 mb-4">${escapeHTML(tr.dash.rehearsalSub)}</p>
               <div class="space-y-2.5">
-                ${state.crew.slice(0, 4).map((c) => `
+                ${state.crew.length ? state.crew.slice(0, 4).map((c) => `
                   <div class="flex items-center justify-between gap-2 text-sm py-1.5 border-b border-stage-800/70 last:border-none">
                     <div class="min-w-0">
                       <p class="font-medium text-white truncate">${escapeHTML(c.name)}</p>
                       <p class="text-xs text-slate-400 truncate">${escapeHTML(c.role)}</p>
                     </div>
-                    <span class="text-[11px] px-2 py-0.5 rounded-full border shrink-0 ${badgeClass(c.rehearsalStatus)}">${escapeHTML(c.rehearsalStatus)}</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full border shrink-0 ${badgeClass(c.rehearsalStatus)}">${escapeHTML(statusText(c.rehearsalStatus))}</span>
                   </div>
-                `).join('')}
+                `).join('') : `<p class="text-xs text-slate-400 py-4 text-center">${escapeHTML(tr.dash.noCrewDash)}</p>`}
               </div>
             </div>
 
             <div class="p-3.5 rounded-xl bg-stage-850 border border-stage-800">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-200">Catatan Panggung</span>
-                <button onclick="setTab('inventory')" class="text-xs text-spotlight-400 hover:underline cursor-pointer">Kelola</button>
+                <span class="text-xs font-semibold text-slate-200">${escapeHTML(tr.dash.stageNotesTitle)}</span>
+                <button onclick="setTab('inventory')" class="text-xs text-spotlight-400 hover:underline cursor-pointer">${escapeHTML(tr.dash.manageLink)}</button>
               </div>
               <p class="text-xs text-slate-400 mt-1">
-                ${fixItems > 0 ? `${fixItems} perlengkapan ditandai <strong class="text-rose-300">Perlu Perbaikan</strong> sebelum hari-H.` : 'Semua perlengkapan panggung dalam kondisi terpantau.'}
+                ${fixItems > 0 ? tr.dash.repairAlert(fixItems) : escapeHTML(tr.dash.allClearNote)}
               </p>
             </div>
           </div>
@@ -437,11 +895,13 @@
     }
 
     function renderShowsView() {
-      const list = state.shows.filter((s) => matchesSearch(`${s.title} ${s.genre} ${s.stage} ${s.status}`));
+      const tr = t();
+      const list = state.shows.filter((s) => matchesSearch(`${s.title} ${s.genre} ${s.stage} ${s.status} ${statusText(s.status)}`));
+      const statuses = ['Scheduled', 'Running', 'Completed'];
       return `
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="text-sm text-slate-400">Menampilkan <strong class="text-white">${list.length}</strong> pementasan</p>
-          <button onclick="openModal('show')" class="text-xs sm:text-sm bg-stage-850 hover:bg-stage-800 border border-stage-700 text-white px-3.5 py-2 rounded-xl transition cursor-pointer">+ Tambah Jadwal Pentas</button>
+          <p class="text-sm text-slate-400">${escapeHTML(tr.showsView.showing)} <strong class="text-white">${list.length}</strong> ${escapeHTML(tr.showsView.unit)}</p>
+          <button onclick="openModal('show')" class="text-xs sm:text-sm bg-stage-850 hover:bg-stage-800 border border-stage-700 text-white px-3.5 py-2 rounded-xl transition cursor-pointer">${escapeHTML(tr.showsView.addBtn)}</button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -452,16 +912,16 @@
                 <div>
                   <div class="flex items-start justify-between gap-2">
                     <span class="text-[11px] font-medium uppercase tracking-wider text-spotlight-400">${escapeHTML(s.genre)}</span>
-                    <span class="text-[11px] px-2.5 py-0.5 rounded-full border ${badgeClass(s.status)}">${escapeHTML(s.status)}</span>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded-full border ${badgeClass(s.status)}">${escapeHTML(statusText(s.status))}</span>
                   </div>
                   <h3 class="font-serif text-xl font-bold text-white mt-1">${escapeHTML(s.title)}</h3>
-                  <p class="text-xs text-slate-400 mt-2">📅 ${formatDateID(s.date)} • 🕒 ${escapeHTML(s.time)} WIB</p>
+                  <p class="text-xs text-slate-400 mt-2">📅 ${formatDate(s.date)} • 🕒 ${escapeHTML(s.time)}</p>
                   <p class="text-xs text-slate-400 mt-1">🏛 ${escapeHTML(s.stage)}</p>
 
                   <div class="mt-4 pt-3 border-t border-stage-800">
                     <div class="flex justify-between text-xs mb-1.5">
-                      <span class="text-slate-400">Terjual: <strong class="text-white">${s.seatsBooked}</strong> / ${s.seatsTotal}</span>
-                      <span class="font-semibold text-white">${formatIDR(s.price)}</span>
+                      <span class="text-slate-400">${escapeHTML(tr.showsView.sold)}: <strong class="text-white">${s.seatsBooked}</strong> / ${s.seatsTotal}</span>
+                      <span class="font-semibold text-white">${formatCurrency(s.price)}</span>
                     </div>
                     <div class="h-1.5 bg-stage-800 rounded-full overflow-hidden">
                       <div class="h-full bg-curtain-500 rounded-full" style="width:${Math.min(pct, 100)}%"></div>
@@ -471,36 +931,38 @@
 
                 <div class="flex items-center justify-between gap-2 pt-1">
                   <select onchange="updateShowStatus('${s.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none">
-                    ${['Terjadwal', 'Berlangsung', 'Selesai'].map((st) => `<option value="${st}" ${s.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    ${statuses.map((st) => `<option value="${st}" ${s.status === st ? 'selected' : ''}>${escapeHTML(statusText(st))}</option>`).join('')}
                   </select>
-                  <button onclick="deleteItem('shows', '${s.id}')" class="text-xs text-rose-400 hover:text-rose-300 px-2.5 py-1.5 rounded-lg hover:bg-rose-500/10 transition cursor-pointer">Hapus</button>
+                  <button onclick="deleteItem('shows', '${s.id}')" class="text-xs text-rose-400 hover:text-rose-300 px-2.5 py-1.5 rounded-lg hover:bg-rose-500/10 transition cursor-pointer">${escapeHTML(tr.actions.delete)}</button>
                 </div>
               </div>
             `;
-          }).join('') || `<div class="col-span-full text-center py-12 text-slate-400 bg-stage-900 rounded-2xl border border-stage-800">Tidak ada pementasan yang cocok.</div>`}
+          }).join('') || `<div class="col-span-full text-center py-12 text-slate-400 bg-stage-900 rounded-2xl border border-stage-800">${escapeHTML(tr.showsView.empty)}</div>`}
         </div>
       `;
     }
 
     function renderCrewView() {
-      const list = state.crew.filter((c) => matchesSearch(`${c.name} ${c.role} ${c.dept} ${c.production} ${c.rehearsalStatus}`));
+      const tr = t();
+      const list = state.crew.filter((c) => matchesSearch(`${c.name} ${c.role} ${c.dept} ${c.production} ${c.rehearsalStatus} ${statusText(c.rehearsalStatus)}`));
+      const rehearsalStages = ['Reading', 'Blocking', 'Dress Rehearsal', 'Show Ready'];
       return `
         <div class="bg-stage-900 border border-stage-800 rounded-2xl overflow-hidden">
           <div class="p-4 sm:p-5 border-b border-stage-800 flex items-center justify-between gap-3">
-            <h2 class="font-bold text-white">Daftar Tim Produksi & Pemeran (${list.length})</h2>
-            <button onclick="openModal('crew')" class="text-xs sm:text-sm bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold px-3.5 py-1.5 rounded-xl transition cursor-pointer">+ Tambah Kru</button>
+            <h2 class="font-bold text-white">${escapeHTML(tr.crewView.heading)} (${list.length})</h2>
+            <button onclick="openModal('crew')" class="text-xs sm:text-sm bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold px-3.5 py-1.5 rounded-xl transition cursor-pointer">${escapeHTML(tr.crewView.addBtn)}</button>
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
               <thead>
                 <tr class="border-b border-stage-800 text-xs uppercase text-slate-400 bg-stage-850/60">
-                  <th class="py-3 px-4">Nama</th>
-                  <th class="py-3 px-4">Peran & Divisi</th>
-                  <th class="py-3 px-4">Produksi</th>
-                  <th class="py-3 px-4">Status Latihan</th>
-                  <th class="py-3 px-4">Kontak</th>
-                  <th class="py-3 px-4 text-right">Aksi</th>
+                  <th class="py-3 px-4">${escapeHTML(tr.crewView.colName)}</th>
+                  <th class="py-3 px-4">${escapeHTML(tr.crewView.colRole)}</th>
+                  <th class="py-3 px-4">${escapeHTML(tr.crewView.colProd)}</th>
+                  <th class="py-3 px-4">${escapeHTML(tr.crewView.colStatus)}</th>
+                  <th class="py-3 px-4">${escapeHTML(tr.crewView.colContact)}</th>
+                  <th class="py-3 px-4 text-right">${escapeHTML(tr.crewView.colAction)}</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-stage-800/70">
@@ -514,15 +976,15 @@
                     <td class="py-3.5 px-4 text-slate-300">${escapeHTML(c.production)}</td>
                     <td class="py-3.5 px-4">
                       <select onchange="updateCrewStatus('${c.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
-                        ${['Reading', 'Blocking', 'Gladi Bersih', 'Siap Pentas'].map((st) => `<option value="${st}" ${c.rehearsalStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        ${rehearsalStages.map((st) => `<option value="${st}" ${c.rehearsalStatus === st ? 'selected' : ''}>${escapeHTML(statusText(st))}</option>`).join('')}
                       </select>
                     </td>
                     <td class="py-3.5 px-4 text-xs text-slate-400 whitespace-nowrap">${escapeHTML(c.contact)}</td>
                     <td class="py-3.5 px-4 text-right">
-                      <button onclick="deleteItem('crew', '${c.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">Hapus</button>
+                      <button onclick="deleteItem('crew', '${c.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">${escapeHTML(tr.actions.delete)}</button>
                     </td>
                   </tr>
-                `).join('') || `<tr><td colspan="6" class="py-10 text-center text-slate-400">Belum ada data kru sesuai pencarian.</td></tr>`}
+                `).join('') || `<tr><td colspan="6" class="py-10 text-center text-slate-400">${escapeHTML(tr.crewView.empty)}</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -531,7 +993,9 @@
     }
 
     function renderInventoryView() {
-      const list = state.inventory.filter((i) => matchesSearch(`${i.name} ${i.category} ${i.location} ${i.condition}`));
+      const tr = t();
+      const list = state.inventory.filter((i) => matchesSearch(`${i.name} ${i.category} ${i.location} ${i.condition} ${statusText(i.condition)}`));
+      const conditions = ['Good', 'In Use', 'Needs Repair'];
       return `
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           ${list.map((i) => `
@@ -539,72 +1003,74 @@
               <div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[11px] font-medium text-spotlight-400">${escapeHTML(i.category)}</span>
-                  <span class="text-[11px] px-2 py-0.5 rounded-full border ${badgeClass(i.condition)}">${escapeHTML(i.condition)}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full border ${badgeClass(i.condition)}">${escapeHTML(statusText(i.condition))}</span>
                 </div>
                 <h3 class="font-bold text-white mt-1.5">${escapeHTML(i.name)}</h3>
-                <p class="text-xs text-slate-400 mt-2">📦 Jumlah: <strong class="text-slate-200">${i.qty} unit</strong></p>
-                <p class="text-xs text-slate-400 mt-0.5">📍 Lokasi: ${escapeHTML(i.location)}</p>
+                <p class="text-xs text-slate-400 mt-2">📦 ${escapeHTML(tr.inventoryView.qtyLabel)}: <strong class="text-slate-200">${i.qty} ${escapeHTML(tr.inventoryView.unit)}</strong></p>
+                <p class="text-xs text-slate-400 mt-0.5">📍 ${escapeHTML(tr.inventoryView.locLabel)}: ${escapeHTML(i.location)}</p>
               </div>
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-stage-800">
                 <select onchange="updateInventoryCondition('${i.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
-                  ${['Baik', 'Dipakai', 'Perlu Perbaikan'].map((cond) => `<option value="${cond}" ${i.condition === cond ? 'selected' : ''}>${cond}</option>`).join('')}
+                  ${conditions.map((cond) => `<option value="${cond}" ${i.condition === cond ? 'selected' : ''}>${escapeHTML(statusText(cond))}</option>`).join('')}
                 </select>
-                <button onclick="deleteItem('inventory', '${i.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">Hapus</button>
+                <button onclick="deleteItem('inventory', '${i.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">${escapeHTML(tr.actions.delete)}</button>
               </div>
             </div>
-          `).join('') || `<div class="col-span-full text-center py-12 text-slate-400 bg-stage-900 rounded-2xl border border-stage-800">Tidak ada perlengkapan ditemukan.</div>`}
+          `).join('') || `<div class="col-span-full text-center py-12 text-slate-400 bg-stage-900 rounded-2xl border border-stage-800">${escapeHTML(tr.inventoryView.empty)}</div>`}
         </div>
       `;
     }
 
     function renderTicketsView() {
-      const list = state.tickets.filter((t) => {
-        const show = getShowById(t.showId);
-        return matchesSearch(`${t.code} ${t.buyer} ${show ? show.title : ''} ${t.paymentStatus}`);
+      const tr = t();
+      const list = state.tickets.filter((tk) => {
+        const show = getShowById(tk.showId);
+        return matchesSearch(`${tk.code} ${tk.buyer} ${show ? show.title : ''} ${tk.paymentStatus} ${statusText(tk.paymentStatus)}`);
       });
+      const paymentStatuses = ['Paid', 'Pending', 'Cancelled'];
 
       return `
         <div class="bg-stage-900 border border-stage-800 rounded-2xl overflow-hidden">
           <div class="p-4 sm:p-5 border-b border-stage-800 flex items-center justify-between gap-3">
-            <h2 class="font-bold text-white">Reservasi & Penjualan Tiket (${list.length})</h2>
-            <button onclick="openModal('ticket')" class="text-xs sm:text-sm bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold px-3.5 py-1.5 rounded-xl transition cursor-pointer">+ Reservasi Baru</button>
+            <h2 class="font-bold text-white">${escapeHTML(tr.ticketsView.heading)} (${list.length})</h2>
+            <button onclick="openModal('ticket')" class="text-xs sm:text-sm bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold px-3.5 py-1.5 rounded-xl transition cursor-pointer">${escapeHTML(tr.ticketsView.addBtn)}</button>
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
               <thead>
                 <tr class="border-b border-stage-800 text-xs uppercase text-slate-400 bg-stage-850/60">
-                  <th class="py-3 px-4">Kode</th>
-                  <th class="py-3 px-4">Penonton / Komunitas</th>
-                  <th class="py-3 px-4">Pementasan</th>
-                  <th class="py-3 px-4">Kursi</th>
-                  <th class="py-3 px-4">Total</th>
-                  <th class="py-3 px-4">Status</th>
-                  <th class="py-3 px-4 text-right">Aksi</th>
+                  <th class="py-3 px-4">${escapeHTML(tr.ticketsView.colCode)}</th>
+                  <th class="py-3 px-4">${escapeHTML(tr.ticketsView.colBuyer)}</th>
+                  <th class="py-3 px-4">${escapeHTML(tr.ticketsView.colShow)}</th>
+                  <th class="py-3 px-4">${escapeHTML(tr.ticketsView.colSeats)}</th>
+                  <th class="py-3 px-4">${escapeHTML(tr.ticketsView.colTotal)}</th>
+                  <th class="py-3 px-4">${escapeHTML(tr.ticketsView.colStatus)}</th>
+                  <th class="py-3 px-4 text-right">${escapeHTML(tr.ticketsView.colAction)}</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-stage-800/70">
-                ${list.map((t) => {
-                  const show = getShowById(t.showId);
-                  const total = show ? Number(show.price) * Number(t.seats) : 0;
+                ${list.map((tk) => {
+                  const show = getShowById(tk.showId);
+                  const total = show ? Number(show.price) * Number(tk.seats) : 0;
                   return `
                     <tr class="hover:bg-stage-850/40 transition">
-                      <td class="py-3.5 px-4 font-mono text-xs text-spotlight-400">${escapeHTML(t.code)}</td>
-                      <td class="py-3.5 px-4 font-medium text-white">${escapeHTML(t.buyer)}</td>
-                      <td class="py-3.5 px-4 text-slate-300">${escapeHTML(show ? show.title : 'Pentas Dihapus')}</td>
-                      <td class="py-3.5 px-4 text-slate-200">${t.seats}</td>
-                      <td class="py-3.5 px-4 font-semibold text-emerald-400 whitespace-nowrap">${formatIDR(total)}</td>
+                      <td class="py-3.5 px-4 font-mono text-xs text-spotlight-400">${escapeHTML(tk.code)}</td>
+                      <td class="py-3.5 px-4 font-medium text-white">${escapeHTML(tk.buyer)}</td>
+                      <td class="py-3.5 px-4 text-slate-300">${escapeHTML(show ? show.title : tr.ticketsView.deletedShow)}</td>
+                      <td class="py-3.5 px-4 text-slate-200">${tk.seats}</td>
+                      <td class="py-3.5 px-4 font-semibold text-emerald-400 whitespace-nowrap">${formatCurrency(total)}</td>
                       <td class="py-3.5 px-4">
-                        <select onchange="updateTicketStatus('${t.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
-                          ${['Lunas', 'Pending', 'Batal'].map((st) => `<option value="${st}" ${t.paymentStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        <select onchange="updateTicketStatus('${tk.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
+                          ${paymentStatuses.map((st) => `<option value="${st}" ${tk.paymentStatus === st ? 'selected' : ''}>${escapeHTML(statusText(st))}</option>`).join('')}
                         </select>
                       </td>
                       <td class="py-3.5 px-4 text-right">
-                        <button onclick="deleteTicket('${t.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">Hapus</button>
+                        <button onclick="deleteTicket('${tk.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">${escapeHTML(tr.actions.delete)}</button>
                       </td>
                     </tr>
                   `;
-                }).join('') || `<tr><td colspan="7" class="py-10 text-center text-slate-400">Belum ada data reservasi tiket.</td></tr>`}
+                }).join('') || `<tr><td colspan="7" class="py-10 text-center text-slate-400">${escapeHTML(tr.ticketsView.empty)}</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -617,36 +1083,36 @@
     // =========================================================================
     function updateShowStatus(id, status) {
       const item = state.shows.find((s) => s.id === id);
-      if (item) { item.status = status; saveState(); renderAll(); showToast('Status pentas diperbarui.'); }
+      if (item) { item.status = status; saveState(); renderAll(); showToast(t().toast.showUpdated); }
     }
 
     function updateCrewStatus(id, status) {
       const item = state.crew.find((c) => c.id === id);
-      if (item) { item.rehearsalStatus = status; saveState(); renderAll(); showToast('Status latihan kru diperbarui.'); }
+      if (item) { item.rehearsalStatus = status; saveState(); renderAll(); showToast(t().toast.crewUpdated); }
     }
 
     function updateInventoryCondition(id, condition) {
       const item = state.inventory.find((i) => i.id === id);
-      if (item) { item.condition = condition; saveState(); renderAll(); showToast('Kondisi perlengkapan diperbarui.'); }
+      if (item) { item.condition = condition; saveState(); renderAll(); showToast(t().toast.invUpdated); }
     }
 
     function updateTicketStatus(id, status) {
-      const item = state.tickets.find((t) => t.id === id);
-      if (item) { item.paymentStatus = status; saveState(); renderAll(); showToast('Status pembayaran diperbarui.'); }
+      const item = state.tickets.find((tk) => tk.id === id);
+      if (item) { item.paymentStatus = status; saveState(); renderAll(); showToast(t().toast.ticketUpdated); }
     }
 
     function deleteItem(collection, id) {
       state[collection] = state[collection].filter((x) => x.id !== id);
       saveState();
       renderAll();
-      showToast('Data dihapus.');
+      showToast(t().toast.deleted);
     }
 
     function deleteTicket(id) {
       const tkt = state.tickets.find((x) => x.id === id);
       if (tkt) {
         const show = getShowById(tkt.showId);
-        if (show && tkt.paymentStatus !== 'Batal') {
+        if (show && tkt.paymentStatus !== 'Cancelled') {
           show.seatsBooked = Math.max(0, Number(show.seatsBooked) - Number(tkt.seats));
         }
       }
@@ -654,6 +1120,7 @@
     }
 
     function openModal(type) {
+      const tr = t();
       const backdrop = document.getElementById('modal-backdrop');
       const titleEl = document.getElementById('modal-title');
       const formEl = document.getElementById('modal-form');
@@ -661,84 +1128,92 @@
 
       const inputCls = 'w-full bg-stage-850 border border-stage-700 focus:border-spotlight-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none';
       const labelCls = 'block text-xs font-medium text-slate-300 mb-1';
+      const cancelLabel = escapeHTML(tr.actions.cancel);
 
       if (type === 'show') {
-        titleEl.textContent = 'Tambah Jadwal Pementasan';
+        const f = tr.modals.showFields;
+        titleEl.textContent = tr.modals.showTitle;
         formEl.innerHTML = `
-          <div><label class="${labelCls}">Judul Pentas</label><input name="title" required placeholder="Contoh: Malam di Balik Tirai" class="${inputCls}" /></div>
+          <div><label class="${labelCls}">${escapeHTML(f.title)}</label><input name="title" required placeholder="${escapeHTML(f.titlePh)}" class="${inputCls}" /></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">Genre / Kategori</label><input name="genre" required placeholder="Drama / Tari / Musik" class="${inputCls}" /></div>
-            <div><label class="${labelCls}">Studio / Panggung</label><input name="stage" required value="Teater Utama (240 Kursi)" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">${escapeHTML(f.genre)}</label><input name="genre" required placeholder="${escapeHTML(f.genrePh)}" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">${escapeHTML(f.stage)}</label><input name="stage" required value="${escapeHTML(f.stageDefault)}" class="${inputCls}" /></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">Tanggal</label><input type="date" name="date" required value="2026-12-20" class="${inputCls}" /></div>
-            <div><label class="${labelCls}">Jam Mulai</label><input type="time" name="time" required value="19:30" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">${escapeHTML(f.date)}</label><input type="date" name="date" required class="${inputCls}" /></div>
+            <div><label class="${labelCls}">${escapeHTML(f.time)}</label><input type="time" name="time" required value="19:30" class="${inputCls}" /></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">Harga Tiket (IDR)</label><input type="number" name="price" min="0" step="5000" required value="100000" class="${inputCls}" /></div>
-            <div><label class="${labelCls}">Kapasitas Kursi</label><input type="number" name="seatsTotal" min="1" required value="150" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">${escapeHTML(f.price)}</label><input type="number" name="price" min="0" step="1" required value="0" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">${escapeHTML(f.seatsTotal)}</label><input type="number" name="seatsTotal" min="1" required value="100" class="${inputCls}" /></div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">Simpan Pentas</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">${cancelLabel}</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">${escapeHTML(f.submit)}</button>
           </div>
         `;
       } else if (type === 'crew') {
-        titleEl.textContent = 'Tambah Kru / Pemeran';
+        const f = tr.modals.crewFields;
+        titleEl.textContent = tr.modals.crewTitle;
         formEl.innerHTML = `
-          <div><label class="${labelCls}">Nama Lengkap</label><input name="name" required placeholder="Nama kru atau aktor" class="${inputCls}" /></div>
+          <div><label class="${labelCls}">${escapeHTML(f.name)}</label><input name="name" required placeholder="${escapeHTML(f.namePh)}" class="${inputCls}" /></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">Peran</label><input name="role" required placeholder="Contoh: Penata Musik" class="${inputCls}" /></div>
-            <div><label class="${labelCls}">Divisi</label>
+            <div><label class="${labelCls}">${escapeHTML(f.role)}</label><input name="role" required placeholder="${escapeHTML(f.rolePh)}" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">${escapeHTML(f.dept)}</label>
               <select name="dept" class="${inputCls}">
-                <option>Penyutradaraan</option><option>Pemeran</option><option>Tata Artistik</option><option>Musik & Gerak</option><option>Produksi</option>
+                ${f.depts.map((d) => `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join('')}
               </select>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">Produksi</label><input name="production" required value="${escapeHTML(state.shows[0]?.title || 'Produksi Teater')}" class="${inputCls}" /></div>
-            <div><label class="${labelCls}">Kontak (HP/WA)</label><input name="contact" required placeholder="0812-xxxx-xxxx" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">${escapeHTML(f.production)}</label><input name="production" required value="${escapeHTML(state.shows[0]?.title || '')}" placeholder="${escapeHTML(f.productionPh)}" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">${escapeHTML(f.contact)}</label><input name="contact" required placeholder="${escapeHTML(f.contactPh)}" class="${inputCls}" /></div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">Simpan Kru</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">${cancelLabel}</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">${escapeHTML(f.submit)}</button>
           </div>
         `;
       } else if (type === 'inventory') {
-        titleEl.textContent = 'Tambah Perlengkapan Panggung';
+        const f = tr.modals.inventoryFields;
+        titleEl.textContent = tr.modals.inventoryTitle;
         formEl.innerHTML = `
-          <div><label class="${labelCls}">Nama Barang</label><input name="name" required placeholder="Contoh: Spot Lamp 1000W" class="${inputCls}" /></div>
+          <div><label class="${labelCls}">${escapeHTML(f.name)}</label><input name="name" required placeholder="${escapeHTML(f.namePh)}" class="${inputCls}" /></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">Kategori</label>
+            <div><label class="${labelCls}">${escapeHTML(f.category)}</label>
               <select name="category" class="${inputCls}">
-                <option>Tata Cahaya</option><option>Kostum</option><option>Audio</option><option>Properti</option><option>Set Panggung</option>
+                ${f.categories.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('')}
               </select>
             </div>
-            <div><label class="${labelCls}">Jumlah (Unit)</label><input type="number" name="qty" min="1" required value="1" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">${escapeHTML(f.qty)}</label><input type="number" name="qty" min="1" required value="1" class="${inputCls}" /></div>
           </div>
-          <div><label class="${labelCls}">Lokasi Penyimpanan</label><input name="location" required placeholder="Contoh: Gudang Properti B" class="${inputCls}" /></div>
+          <div><label class="${labelCls}">${escapeHTML(f.location)}</label><input name="location" required placeholder="${escapeHTML(f.locationPh)}" class="${inputCls}" /></div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">Simpan Item</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">${cancelLabel}</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">${escapeHTML(f.submit)}</button>
           </div>
         `;
       } else if (type === 'ticket') {
-        titleEl.textContent = 'Reservasi Tiket Baru';
-        const showOptions = state.shows.map((s) => `<option value="${s.id}">${escapeHTML(s.title)} (${formatIDR(s.price)})</option>`).join('');
+        const f = tr.modals.ticketFields;
+        titleEl.textContent = tr.modals.ticketTitle;
+        const showOptions = state.shows.length
+          ? state.shows.map((s) => `<option value="${s.id}">${escapeHTML(s.title)} (${formatCurrency(s.price)})</option>`).join('')
+          : `<option value="" disabled selected>${escapeHTML(f.noShowOption)}</option>`;
         formEl.innerHTML = `
-          <div><label class="${labelCls}">Nama Penonton / Komunitas</label><input name="buyer" required placeholder="Nama pemesan" class="${inputCls}" /></div>
-          <div><label class="${labelCls}">Pilih Pementasan</label><select name="showId" class="${inputCls}">${showOptions}</select></div>
+          <div><label class="${labelCls}">${escapeHTML(f.buyer)}</label><input name="buyer" required placeholder="${escapeHTML(f.buyerPh)}" class="${inputCls}" /></div>
+          <div><label class="${labelCls}">${escapeHTML(f.show)}</label><select name="showId" required class="${inputCls}">${showOptions}</select></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">Jumlah Kursi</label><input type="number" name="seats" min="1" required value="2" class="${inputCls}" /></div>
-            <div><label class="${labelCls}">Status Pembayaran</label>
+            <div><label class="${labelCls}">${escapeHTML(f.seats)}</label><input type="number" name="seats" min="1" required value="1" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">${escapeHTML(f.payment)}</label>
               <select name="paymentStatus" class="${inputCls}">
-                <option>Lunas</option><option>Pending</option>
+                <option value="Paid">${escapeHTML(statusText('Paid'))}</option>
+                <option value="Pending">${escapeHTML(statusText('Pending'))}</option>
               </select>
             </div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">Buat Reservasi</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">${cancelLabel}</button>
+            <button type="submit" ${state.shows.length ? '' : 'disabled'} class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 disabled:opacity-40 text-stage-950 cursor-pointer">${escapeHTML(f.submit)}</button>
           </div>
         `;
       }
@@ -755,6 +1230,7 @@
 
     document.getElementById('modal-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      const tr = t();
       const type = e.target.dataset.type;
       const fd = new FormData(e.target);
       const id = String(Date.now());
@@ -770,10 +1246,10 @@
           price: Number(fd.get('price') || 0),
           seatsTotal: Number(fd.get('seatsTotal') || 100),
           seatsBooked: 0,
-          status: 'Terjadwal'
+          status: 'Scheduled',
         });
         state.activeTab = 'shows';
-        showToast('Jadwal pentas ditambahkan.');
+        showToast(tr.toast.showAdded);
       } else if (type === 'crew') {
         state.crew.unshift({
           id,
@@ -782,10 +1258,10 @@
           dept: fd.get('dept'),
           production: fd.get('production').trim(),
           contact: fd.get('contact').trim(),
-          rehearsalStatus: 'Reading'
+          rehearsalStatus: 'Reading',
         });
         state.activeTab = 'crew';
-        showToast('Kru baru ditambahkan.');
+        showToast(tr.toast.crewAdded);
       } else if (type === 'inventory') {
         state.inventory.unshift({
           id,
@@ -793,17 +1269,21 @@
           category: fd.get('category'),
           qty: Number(fd.get('qty') || 1),
           location: fd.get('location').trim(),
-          condition: 'Baik'
+          condition: 'Good',
         });
         state.activeTab = 'inventory';
-        showToast('Perlengkapan ditambahkan.');
+        showToast(tr.toast.invAdded);
       } else if (type === 'ticket') {
         const showId = fd.get('showId');
+        const show = getShowById(showId);
+        if (!show) {
+          showToast(tr.toast.needShowFirst);
+          return;
+        }
         const seats = Number(fd.get('seats') || 1);
         const paymentStatus = fd.get('paymentStatus');
-        const show = getShowById(showId);
 
-        if (show && paymentStatus !== 'Batal') {
+        if (paymentStatus !== 'Cancelled') {
           show.seatsBooked = Math.min(Number(show.seatsTotal), Number(show.seatsBooked) + seats);
         }
 
@@ -813,10 +1293,10 @@
           buyer: fd.get('buyer').trim(),
           showId,
           seats,
-          paymentStatus
+          paymentStatus,
         });
         state.activeTab = 'tickets';
-        showToast('Reservasi tiket tersimpan.');
+        showToast(tr.toast.ticketAdded);
       }
 
       saveState();
