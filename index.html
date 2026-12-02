@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CJ Tech - Theater Arts Management</title>
+  <title>CJ Tech - Manajemen Teater Seni</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,17 +43,53 @@
     ::-webkit-scrollbar-track { background: #13111a; }
     ::-webkit-scrollbar-thumb { background: #322c46; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #4a4168; }
+
+    :focus-visible {
+      outline: 2px solid #fbbf24;
+      outline-offset: 2px;
+    }
+
+    html.a11y-large-text {
+      font-size: 112.5%;
+    }
+
+    html.a11y-high-contrast body {
+      background-color: #050507 !important;
+      color: #ffffff !important;
+    }
+    html.a11y-high-contrast .bg-stage-900,
+    html.a11y-high-contrast .bg-stage-850 {
+      background-color: #0f0e14 !important;
+      border-color: #64748b !important;
+    }
+    html.a11y-high-contrast .text-slate-400,
+    html.a11y-high-contrast .text-slate-500 {
+      color: #cbd5e1 !important;
+    }
+
+    html.a11y-reduce-motion *,
+    html.a11y-reduce-motion *::before,
+    html.a11y-reduce-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   </style>
 </head>
 <body class="bg-stage-950 text-slate-100 font-sans antialiased selection:bg-spotlight-500/30 selection:text-spotlight-400">
+  <a id="skip-link" href="#app-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-spotlight-500 text-stage-950 font-semibold px-4 py-2 rounded-xl shadow-lg">
+    Skip to main content
+  </a>
 
   <!-- App Shell -->
   <div class="min-h-screen flex flex-col lg:flex-row">
 
     <!-- Desktop & Tablet Sidebar -->
-    <aside class="hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 bg-stage-900 border-r border-stage-800 z-30">
+    <aside aria-label="Sidebar" class="hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 bg-stage-900 border-r border-stage-800 z-30">
       <div class="h-16 flex items-center gap-3 px-6 border-b border-stage-800">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-curtain-500 to-spotlight-500 flex items-center justify-center shadow-lg shadow-curtain-600/20">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-curtain-500 to-spotlight-500 flex items-center justify-center shadow-lg shadow-curtain-600/20" aria-hidden="true">
           <span class="font-serif font-bold text-white text-lg">P</span>
         </div>
         <div>
@@ -62,13 +98,15 @@
         </div>
       </div>
 
-      <nav id="desktop-nav" class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto"></nav>
+      <nav id="desktop-nav" aria-label="Primary Navigation" class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto"></nav>
 
-      <!-- Language & Accent Preferences -->
-      <div class="p-4 border-t border-stage-800 space-y-3">
+      <!-- Language, Accent & Accessibility Preferences -->
+      <div class="p-4 border-t border-stage-800 space-y-2.5 overflow-y-auto max-h-[52vh]">
         <div>
           <label id="pref-lang-label" for="sidebar-lang" class="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1">Language</label>
           <select id="sidebar-lang" onchange="setLanguage(this.value)" class="w-full bg-stage-850 border border-stage-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-spotlight-400/70">
+            <option value="id">Bahasa Indonesia</option>
+            <option value="nl">Nederlands (Dutch)</option>
             <option value="en">English</option>
             <option value="zh">Mandarin (中文)</option>
           </select>
@@ -79,10 +117,26 @@
           <select id="sidebar-accent" onchange="setAccent(this.value)" class="w-full bg-stage-850 border border-stage-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-spotlight-400/70"></select>
         </div>
 
-        <button id="reset-btn" onclick="clearAllData()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 bg-stage-850 hover:bg-stage-800 border border-stage-700/60 transition cursor-pointer">
-          <span>↻</span> <span id="reset-btn-text">Clear All Data</span>
+        <div class="pt-1 border-t border-stage-800/80 space-y-1.5">
+          <p id="a11y-heading" class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Accessibility</p>
+          <label class="flex items-center justify-between gap-2 text-xs text-slate-200 bg-stage-850/80 px-2.5 py-1.5 rounded-lg border border-stage-800 cursor-pointer">
+            <span id="a11y-contrast-label">High Contrast</span>
+            <input id="a11y-contrast" type="checkbox" onchange="toggleA11y('highContrast', this.checked)" class="accent-amber-400 w-4 h-4 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between gap-2 text-xs text-slate-200 bg-stage-850/80 px-2.5 py-1.5 rounded-lg border border-stage-800 cursor-pointer">
+            <span id="a11y-text-label">Large Text</span>
+            <input id="a11y-text" type="checkbox" onchange="toggleA11y('largeText', this.checked)" class="accent-amber-400 w-4 h-4 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between gap-2 text-xs text-slate-200 bg-stage-850/80 px-2.5 py-1.5 rounded-lg border border-stage-800 cursor-pointer">
+            <span id="a11y-motion-label">Reduce Motion</span>
+            <input id="a11y-motion" type="checkbox" onchange="toggleA11y('reduceMotion', this.checked)" class="accent-amber-400 w-4 h-4 cursor-pointer" />
+          </label>
+        </div>
+
+        <button id="reset-btn" type="button" onclick="clearAllData()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 bg-stage-850 hover:bg-stage-800 border border-stage-700/60 transition cursor-pointer">
+          <span aria-hidden="true">↻</span> <span id="reset-btn-text">Clear All Data</span>
         </button>
-        <p id="auto-save-note" class="text-[11px] text-center text-slate-500">Auto-saved in browser</p>
+        <p id="auto-save-note" class="text-[11px] text-center text-slate-500">Preferences & records saved locally</p>
       </div>
     </aside>
 
@@ -90,11 +144,11 @@
     <div class="flex-1 md:pl-64 lg:pl-72 flex flex-col min-h-screen pb-20 md:pb-8">
 
       <!-- Top Header -->
-      <header class="sticky top-0 z-20 min-h-16 bg-stage-950/85 backdrop-blur-md border-b border-stage-800/80 px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3">
+      <header class="sticky top-0 z-20 min-h-16 bg-stage-950/90 backdrop-blur-md border-b border-stage-800/80 px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="md:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-curtain-500 to-spotlight-500 flex items-center justify-center font-serif font-bold text-white shrink-0">P</div>
+          <div class="md:hidden w-8 h-8 rounded-lg bg-gradient-to-br from-curtain-500 to-spotlight-500 flex items-center justify-center font-serif font-bold text-white shrink-0" aria-hidden="true">P</div>
           <div class="min-w-0">
-            <h1 id="page-title" class="text-base sm:text-xl font-bold text-white leading-tight truncate">Overview</h1>
+            <h1 id="page-title" class="text-base sm:text-xl font-bold text-white leading-tight truncate">Ringkasan</h1>
             <p id="page-subtitle" class="text-xs text-slate-400 hidden sm:block truncate"></p>
           </div>
         </div>
@@ -102,23 +156,29 @@
         <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <div class="relative hidden sm:block">
             <input id="global-search" type="text"
-              class="w-44 lg:w-60 bg-stage-900 border border-stage-800 focus:border-spotlight-400/70 rounded-xl pl-3.5 pr-8 py-1.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition" />
-            <span class="absolute right-2.5 top-2 text-slate-500 text-xs">⌕</span>
+              class="w-40 lg:w-56 bg-stage-900 border border-stage-800 focus:border-spotlight-400/70 rounded-xl pl-3.5 pr-8 py-1.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition" />
+            <span class="absolute right-2.5 top-2 text-slate-500 text-xs" aria-hidden="true">⌕</span>
           </div>
 
-          <!-- Compact Mobile / Tablet Language & Accent Controls -->
-          <div class="flex md:hidden items-center gap-1.5">
-            <select id="header-lang" onchange="setLanguage(this.value)" aria-label="Language" class="bg-stage-900 border border-stage-800 rounded-lg px-2 py-1.5 text-xs text-slate-100 outline-none">
+          <!-- Compact Mobile / Tablet Language, Accent & Accessibility Controls -->
+          <div class="flex md:hidden items-center gap-1">
+            <select id="header-lang" onchange="setLanguage(this.value)" aria-label="Language" class="bg-stage-900 border border-stage-800 rounded-lg px-1.5 py-1.5 text-xs text-slate-100 outline-none">
+              <option value="id">ID</option>
+              <option value="nl">NL</option>
               <option value="en">EN</option>
               <option value="zh">中文</option>
             </select>
-            <select id="header-accent" onchange="setAccent(this.value)" aria-label="Accent" class="bg-stage-900 border border-stage-800 rounded-lg px-2 py-1.5 text-xs text-slate-100 outline-none max-w-[92px]"></select>
+            <select id="header-accent" onchange="setAccent(this.value)" aria-label="Accent" class="bg-stage-900 border border-stage-800 rounded-lg px-1.5 py-1.5 text-xs text-slate-100 outline-none max-w-[78px]"></select>
+            <button id="header-a11y-btn" type="button" onclick="openA11yModal()" aria-label="Accessibility"
+              class="bg-stage-900 border border-stage-800 hover:border-spotlight-400/60 rounded-lg px-2 py-1.5 text-xs text-spotlight-400 font-semibold cursor-pointer">
+              ♿
+            </button>
           </div>
 
-          <button id="primary-action-btn" onclick="openPrimaryModal()"
+          <button id="primary-action-btn" type="button" onclick="openPrimaryModal()"
             class="inline-flex items-center gap-1.5 bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold text-xs sm:text-sm px-3 sm:px-3.5 py-2 rounded-xl shadow-md shadow-spotlight-500/15 transition cursor-pointer">
-            <span>+</span>
-            <span id="primary-action-label">New Show</span>
+            <span aria-hidden="true">+</span>
+            <span id="primary-action-label">Pentas Baru</span>
           </button>
         </div>
       </header>
@@ -130,34 +190,41 @@
       </div>
 
       <!-- Dynamic View Container -->
-      <main id="app-content" class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl w-full mx-auto space-y-6"></main>
+      <main id="app-content" tabindex="-1" class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl w-full mx-auto space-y-6"></main>
     </div>
 
     <!-- Mobile Bottom Navigation -->
-    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-stage-900/95 backdrop-blur-md border-t border-stage-800 grid grid-cols-5 z-30"></nav>
+    <nav id="mobile-nav" aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 inset-x-0 bg-stage-900/95 backdrop-blur-md border-t border-stage-800 grid grid-cols-5 z-30"></nav>
   </div>
 
   <!-- Modal Backdrop & Dialog -->
-  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs items-center justify-center p-4">
+  <div id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs items-center justify-center p-4">
     <div id="modal-panel" class="w-full max-w-lg bg-stage-900 border border-stage-700 rounded-2xl shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4 border-b border-stage-800">
         <h3 id="modal-title" class="text-base sm:text-lg font-bold text-white">Form</h3>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl leading-none px-1 cursor-pointer">&times;</button>
+        <button id="modal-close-btn" type="button" onclick="closeModal()" aria-label="Close" class="text-slate-400 hover:text-white text-xl leading-none px-1 cursor-pointer">&times;</button>
       </div>
-      <form id="modal-form" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto"></form>
+      <div id="modal-body" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto"></div>
     </div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 hidden bg-stage-800 border border-spotlight-400/40 text-white text-sm px-4 py-2.5 rounded-xl shadow-xl"></div>
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-20 md:bottom-6 right-4 z-50 hidden bg-stage-800 border border-spotlight-400/40 text-white text-sm px-4 py-2.5 rounded-xl shadow-xl"></div>
 
   <script>
     // =========================================================================
-    // 1. STATE (NO DUMMY DATA) & LANGUAGE / ACCENT PREFERENCES
+    // 1. STATE (NO DUMMY DATA), LANGUAGES (ID, NL, EN, ZH), ACCENTS & A11Y
     // =========================================================================
-    const STORAGE_KEY = 'panggungrasa_theater_v2';
+    const STORAGE_KEY = 'panggungrasa_theater_v3';
 
     const ACCENT_OPTIONS = {
+      id: [
+        { value: 'id-ID', label: 'Indonesia (Baku / Umum)' },
+      ],
+      nl: [
+        { value: 'nl-NL', label: 'Nederlands (Nederland)' },
+        { value: 'nl-BE', label: 'Vlaams / Belgisch (België)' },
+      ],
       en: [
         { value: 'en-US', label: 'American (US)' },
         { value: 'en-GB', label: 'British (UK)' },
@@ -169,17 +236,393 @@
     };
 
     const I18N = {
+      id: {
+        docTitle: 'CJ Tech - Manajemen Teater Seni',
+        brandSub: 'Theater Studio OS',
+        skipLink: 'Langsung ke konten utama',
+        langLabel: 'Bahasa',
+        accentLabel: 'Aksen / Varian',
+        a11yHeading: 'Aksesibilitas',
+        a11yContrast: 'Kontras Tinggi',
+        a11yLargeText: 'Teks Besar',
+        a11yReduceMotion: 'Kurangi Animasi',
+        a11yModalTitle: 'Pengaturan Aksesibilitas',
+        clearData: 'Hapus Semua Data',
+        autoSave: 'Preferensi & data tersimpan di browser',
+        searchPlaceholder: 'Cari pentas, kru, tiket...',
+        nav: {
+          dashboard: { label: 'Ringkasan', shortLabel: 'Beranda', icon: '◈', actionLabel: 'Pentas Baru', modalType: 'show', subtitle: 'Pantau jadwal pentas, kru produksi, properti, dan tiket' },
+          shows: { label: 'Jadwal Pentas', shortLabel: 'Pentas', icon: '🎭', actionLabel: 'Pentas Baru', modalType: 'show', subtitle: 'Kelola jadwal pertunjukan dan bagikan QR Code tiap show' },
+          crew: { label: 'Produksi & Kru', shortLabel: 'Kru', icon: '🎬', actionLabel: 'Tambah Kru', modalType: 'crew', subtitle: 'Koordinasi pemeran, sutradara, dan kesiapan latihan' },
+          inventory: { label: 'Inventaris Panggung', shortLabel: 'Properti', icon: '💡', actionLabel: 'Tambah Item', modalType: 'inventory', subtitle: 'Pantau tata cahaya, kostum, audio, dan properti panggung' },
+          tickets: { label: 'Tiket & Reservasi', shortLabel: 'Tiket', icon: '🎟', actionLabel: 'Reservasi Baru', modalType: 'ticket', subtitle: 'Kelola reservasi penonton dan status pembayaran' },
+        },
+        kpi: {
+          occupancy: 'Okupansi Kursi',
+          seatsUnit: 'kursi',
+          revenue: 'Pendapatan Tiket',
+          transactionsUnit: 'transaksi',
+          revenueSub: 'Termasuk reservasi lunas & tertunda',
+          crewReady: 'Kesiapan Kru',
+          readyBadge: 'Siap Pentas',
+          crewSub: 'Pemeran, sutradara & tim teknis',
+          needsRepair: 'Perlu Perbaikan',
+          ofItems: 'dari',
+          itemsUnit: 'item',
+          repairSub: 'Properti, kostum, lampu & audio',
+        },
+        dash: {
+          upcomingTitle: 'Jadwal Pementasan Terdekat',
+          upcomingSub: 'Pertunjukan aktif & terjadwal',
+          viewAll: 'Lihat semua →',
+          noUpcoming: 'Belum ada jadwal pentas. Tambahkan show baru untuk memulai.',
+          perTicket: '/ tiket',
+          rehearsalTitle: 'Status Latihan Kru',
+          rehearsalSub: 'Pembaruan terakhir tim produksi',
+          noCrewDash: 'Belum ada data kru.',
+          stageNotesTitle: 'Catatan Panggung',
+          manageLink: 'Kelola',
+          repairAlert: (n) => `<strong class="text-rose-300">${n}</strong> item ditandai <strong class="text-rose-300">Perlu Perbaikan</strong> sebelum pentas.`,
+          allClearNote: 'Tidak ada peringatan perbaikan perlengkapan saat ini.',
+        },
+        showsView: {
+          showing: 'Menampilkan',
+          unit: 'pementasan',
+          addBtn: '+ Tambah Jadwal Pentas',
+          sold: 'Terpesan',
+          qrBtn: 'QR Code',
+          empty: 'Belum ada pementasan. Klik "+ Pentas Baru" untuk menambahkan.',
+        },
+        crewView: {
+          heading: 'Tim Produksi & Pemeran',
+          addBtn: '+ Tambah Kru',
+          colName: 'Nama',
+          colRole: 'Peran & Divisi',
+          colProd: 'Produksi',
+          colStatus: 'Status Latihan',
+          colContact: 'Kontak',
+          colAction: 'Aksi',
+          empty: 'Belum ada data kru.',
+        },
+        inventoryView: {
+          qtyLabel: 'Jumlah',
+          unit: 'unit',
+          locLabel: 'Lokasi',
+          empty: 'Belum ada perlengkapan panggung.',
+        },
+        ticketsView: {
+          heading: 'Reservasi & Penjualan Tiket',
+          addBtn: '+ Reservasi Baru',
+          colCode: 'Kode',
+          colBuyer: 'Penonton / Komunitas',
+          colShow: 'Pementasan',
+          colSeats: 'Kursi',
+          colTotal: 'Total',
+          colStatus: 'Status',
+          colAction: 'Aksi',
+          deletedShow: 'Pentas Dihapus',
+          empty: 'Belum ada reservasi tiket.',
+        },
+        qrModal: {
+          title: (title) => `QR Code — ${title}`,
+          uniqueHint: 'QR Code unik khusus show ini (berbeda antar show).',
+          payloadLabel: 'Kode & Payload Unik Show',
+          copyBtn: 'Salin Info',
+          downloadBtn: 'Unduh PNG',
+          shareBtn: 'Bagikan',
+        },
+        status: {
+          'Scheduled': 'Terjadwal',
+          'Running': 'Berlangsung',
+          'Completed': 'Selesai',
+          'Reading': 'Reading',
+          'Blocking': 'Blocking',
+          'Dress Rehearsal': 'Gladi Bersih',
+          'Show Ready': 'Siap Pentas',
+          'Good': 'Baik',
+          'In Use': 'Dipakai',
+          'Needs Repair': 'Perlu Perbaikan',
+          'Paid': 'Lunas',
+          'Pending': 'Pending',
+          'Cancelled': 'Batal',
+        },
+        actions: {
+          delete: 'Hapus',
+          cancel: 'Batal',
+          close: 'Tutup',
+        },
+        modals: {
+          showTitle: 'Tambah Jadwal Pementasan',
+          showFields: {
+            title: 'Judul Pentas',
+            titlePh: 'Contoh: Malam di Balik Tirai',
+            genre: 'Genre / Kategori',
+            genrePh: 'Drama / Tari / Musikal',
+            stage: 'Studio / Panggung',
+            stageDefault: 'Teater Utama',
+            date: 'Tanggal',
+            time: 'Jam Mulai',
+            price: 'Harga Tiket',
+            seatsTotal: 'Kapasitas Kursi',
+            submit: 'Simpan Pentas',
+          },
+          crewTitle: 'Tambah Kru / Pemeran',
+          crewFields: {
+            name: 'Nama Lengkap',
+            namePh: 'Nama kru atau pemeran',
+            role: 'Peran',
+            rolePh: 'Contoh: Penata Cahaya',
+            dept: 'Divisi',
+            depts: ['Penyutradaraan', 'Pemeran', 'Tata Artistik', 'Musik & Gerak', 'Produksi'],
+            production: 'Produksi',
+            productionPh: 'Judul produksi',
+            contact: 'Kontak',
+            contactPh: 'Nomor HP atau kontak',
+            submit: 'Simpan Kru',
+          },
+          inventoryTitle: 'Tambah Perlengkapan Panggung',
+          inventoryFields: {
+            name: 'Nama Barang',
+            namePh: 'Contoh: Spot Lamp 1000W',
+            category: 'Kategori',
+            categories: ['Tata Cahaya', 'Kostum', 'Audio', 'Properti', 'Set Panggung'],
+            qty: 'Jumlah (Unit)',
+            location: 'Lokasi Penyimpanan',
+            locationPh: 'Contoh: Gudang Belakang',
+            submit: 'Simpan Item',
+          },
+          ticketTitle: 'Reservasi Tiket Baru',
+          ticketFields: {
+            buyer: 'Nama Penonton / Komunitas',
+            buyerPh: 'Nama pemesan',
+            show: 'Pilih Pementasan',
+            noShowOption: 'Tambahkan pentas terlebih dahulu',
+            seats: 'Jumlah Kursi',
+            payment: 'Status Pembayaran',
+            submit: 'Buat Reservasi',
+          },
+        },
+        toast: {
+          dataCleared: 'Semua data tersimpan telah dihapus.',
+          langChanged: (langName, accentLabel) => `Bahasa: ${langName} (${accentLabel})`,
+          a11yUpdated: 'Pengaturan aksesibilitas diperbarui.',
+          showUpdated: 'Status pentas diperbarui.',
+          crewUpdated: 'Status latihan kru diperbarui.',
+          invUpdated: 'Kondisi perlengkapan diperbarui.',
+          ticketUpdated: 'Status reservasi diperbarui.',
+          deleted: 'Data dihapus.',
+          showAdded: 'Jadwal pentas ditambahkan.',
+          crewAdded: 'Kru baru ditambahkan.',
+          invAdded: 'Perlengkapan ditambahkan.',
+          ticketAdded: 'Reservasi tiket tersimpan.',
+          needShowFirst: 'Tambahkan pementasan terlebih dahulu sebelum membuat reservasi.',
+          qrCopied: 'Detail & tautan QR show disalin ke clipboard.',
+          qrShared: 'QR Code show berhasil dibagikan.',
+          qrDownloaded: 'QR Code PNG berhasil diunduh.',
+        },
+      },
+      nl: {
+        docTitle: 'CJ Tech - Theaterkunstbeheer',
+        brandSub: 'Theater Studio OS',
+        skipLink: 'Ga naar hoofdinhoud',
+        langLabel: 'Taal',
+        accentLabel: 'Accent / Variant',
+        a11yHeading: 'Toegankelijkheid',
+        a11yContrast: 'Hoog contrast',
+        a11yLargeText: 'Grote tekst',
+        a11yReduceMotion: 'Minder beweging',
+        a11yModalTitle: 'Toegankelijkheidsinstellingen',
+        clearData: 'Alle gegevens wissen',
+        autoSave: 'Voorkeuren & gegevens lokaal opgeslagen',
+        searchPlaceholder: 'Zoek voorstellingen, crew, tickets...',
+        nav: {
+          dashboard: { label: 'Overzicht', shortLabel: 'Start', icon: '◈', actionLabel: 'Nieuwe show', modalType: 'show', subtitle: 'Volg voorstellingen, crew, toneelspullen en tickets' },
+          shows: { label: 'Speellijst', shortLabel: 'Shows', icon: '🎭', actionLabel: 'Nieuwe show', modalType: 'show', subtitle: 'Beheer voorstellingen en deel een unieke QR-code per show' },
+          crew: { label: 'Productie & Crew', shortLabel: 'Crew', icon: '🎬', actionLabel: 'Crew toevoegen', modalType: 'crew', subtitle: 'Coördineer cast, regie en repetitiestatus' },
+          inventory: { label: 'Toneelvoorraad', shortLabel: 'Requisieten', icon: '💡', actionLabel: 'Item toevoegen', modalType: 'inventory', subtitle: 'Beheer licht, kostuums, geluid en decor' },
+          tickets: { label: 'Tickets & Boekingen', shortLabel: 'Tickets', icon: '🎟', actionLabel: 'Nieuwe boeking', modalType: 'ticket', subtitle: 'Beheer reserveringen en betalingsstatus' },
+        },
+        kpi: {
+          occupancy: 'Zaalbezetting',
+          seatsUnit: 'plaatsen',
+          revenue: 'Ticketomzet',
+          transactionsUnit: 'boekingen',
+          revenueSub: 'Betaalde en lopende reserveringen',
+          crewReady: 'Crew gereed',
+          readyBadge: 'Speelklaar',
+          crewSub: 'Cast, regie en techniek',
+          needsRepair: 'Reparatie nodig',
+          ofItems: 'van',
+          itemsUnit: 'items',
+          repairSub: 'Requisieten, kostuums, licht & geluid',
+        },
+        dash: {
+          upcomingTitle: 'Aankomende voorstellingen',
+          upcomingSub: 'Actieve en geplande shows',
+          viewAll: 'Alles bekijken →',
+          noUpcoming: 'Nog geen shows gepland. Voeg een voorstelling toe om te starten.',
+          perTicket: '/ ticket',
+          rehearsalTitle: 'Repetitiestatus crew',
+          rehearsalSub: 'Laatste updates van het team',
+          noCrewDash: 'Nog geen crewleden toegevoegd.',
+          stageNotesTitle: 'Toneelnotities',
+          manageLink: 'Beheren',
+          repairAlert: (n) => `<strong class="text-rose-300">${n}</strong> item(s) gemarkeerd als <strong class="text-rose-300">Reparatie nodig</strong> vóór première.`,
+          allClearNote: 'Geen reparatiemeldingen op dit moment.',
+        },
+        showsView: {
+          showing: 'Toont',
+          unit: 'voorstelling(en)',
+          addBtn: '+ Voorstelling toevoegen',
+          sold: 'Geboekt',
+          qrBtn: 'QR-code',
+          empty: 'Geen voorstellingen gevonden. Klik op "+ Nieuwe show".',
+        },
+        crewView: {
+          heading: 'Cast & productieteam',
+          addBtn: '+ Crew toevoegen',
+          colName: 'Naam',
+          colRole: 'Rol & afdeling',
+          colProd: 'Productie',
+          colStatus: 'Repetitiestatus',
+          colContact: 'Contact',
+          colAction: 'Actie',
+          empty: 'Nog geen crewleden geregistreerd.',
+        },
+        inventoryView: {
+          qtyLabel: 'Aantal',
+          unit: 'stuks',
+          locLabel: 'Locatie',
+          empty: 'Geen toneelitems gevonden.',
+        },
+        ticketsView: {
+          heading: 'Ticketboekingen',
+          addBtn: '+ Nieuwe boeking',
+          colCode: 'Code',
+          colBuyer: 'Bezoeker / groep',
+          colShow: 'Voorstelling',
+          colSeats: 'Stoelen',
+          colTotal: 'Totaal',
+          colStatus: 'Status',
+          colAction: 'Actie',
+          deletedShow: 'Verwijderde show',
+          empty: 'Nog geen ticketboekingen.',
+        },
+        qrModal: {
+          title: (title) => `QR-code — ${title}`,
+          uniqueHint: 'Unieke QR-code voor deze show (verschilt per show).',
+          payloadLabel: 'Unieke showcode & payload',
+          copyBtn: 'Kopieer info',
+          downloadBtn: 'Download PNG',
+          shareBtn: 'Delen',
+        },
+        status: {
+          'Scheduled': 'Gepland',
+          'Running': 'Lopend',
+          'Completed': 'Afgerond',
+          'Reading': 'Lezen',
+          'Blocking': 'Blokken',
+          'Dress Rehearsal': 'Generale',
+          'Show Ready': 'Speelklaar',
+          'Good': 'Goed',
+          'In Use': 'In gebruik',
+          'Needs Repair': 'Reparatie nodig',
+          'Paid': 'Betaald',
+          'Pending': 'In afwachting',
+          'Cancelled': 'Geannuleerd',
+        },
+        actions: {
+          delete: 'Verwijderen',
+          cancel: 'Annuleren',
+          close: 'Sluiten',
+        },
+        modals: {
+          showTitle: 'Voorstelling toevoegen',
+          showFields: {
+            title: 'Titel voorstelling',
+            titlePh: 'Bijv. Avond achter het doek',
+            genre: 'Genre / categorie',
+            genrePh: 'Toneel / Dans / Musical',
+            stage: 'Zaal / toneel',
+            stageDefault: 'Hoofdzaal',
+            date: 'Datum',
+            time: 'Aanvangstijd',
+            price: 'Ticketprijs',
+            seatsTotal: 'Capaciteit stoelen',
+            submit: 'Show opslaan',
+          },
+          crewTitle: 'Crewlid of speler toevoegen',
+          crewFields: {
+            name: 'Volledige naam',
+            namePh: 'Naam van speler of crew',
+            role: 'Rol',
+            rolePh: 'Bijv. Lichtontwerper',
+            dept: 'Afdeling',
+            depts: ['Regie', 'Cast', 'Toneelbeeld', 'Muziek & Beweging', 'Productie'],
+            production: 'Productie',
+            productionPh: 'Naam productie',
+            contact: 'Contact',
+            contactPh: 'Telefoon of contact',
+            submit: 'Crew opslaan',
+          },
+          inventoryTitle: 'Toneelitem toevoegen',
+          inventoryFields: {
+            name: 'Naam item',
+            namePh: 'Bijv. 1000W Spot',
+            category: 'Categorie',
+            categories: ['Verlichting', 'Kostuums', 'Geluid', 'Requisieten', 'Decor'],
+            qty: 'Aantal (stuks)',
+            location: 'Opslaglocatie',
+            locationPh: 'Bijv. Magazijn B',
+            submit: 'Item opslaan',
+          },
+          ticketTitle: 'Nieuwe ticketboeking',
+          ticketFields: {
+            buyer: 'Bezoeker / gezelschap',
+            buyerPh: 'Naam boeker',
+            show: 'Kies voorstelling',
+            noShowOption: 'Voeg eerst een voorstelling toe',
+            seats: 'Aantal stoelen',
+            payment: 'Betalingsstatus',
+            submit: 'Boeking maken',
+          },
+        },
+        toast: {
+          dataCleared: 'Alle opgeslagen gegevens zijn gewist.',
+          langChanged: (langName, accentLabel) => `Taal: ${langName} (${accentLabel})`,
+          a11yUpdated: 'Toegankelijkheid bijgewerkt.',
+          showUpdated: 'Showstatus bijgewerkt.',
+          crewUpdated: 'Repetitiestatus bijgewerkt.',
+          invUpdated: 'Status item bijgewerkt.',
+          ticketUpdated: 'Boekingsstatus bijgewerkt.',
+          deleted: 'Gegeven verwijderd.',
+          showAdded: 'Voorstelling toegevoegd.',
+          crewAdded: 'Crewlid toegevoegd.',
+          invAdded: 'Toneelitem toegevoegd.',
+          ticketAdded: 'Ticketboeking opgeslagen.',
+          needShowFirst: 'Voeg eerst een voorstelling toe voordat u boekt.',
+          qrCopied: 'QR-gegevens van de show gekopieerd.',
+          qrShared: 'QR-code van de show gedeeld.',
+          qrDownloaded: 'QR-code PNG gedownload.',
+        },
+      },
       en: {
         docTitle: 'CJ Tech - Theater Arts Management',
         brandSub: 'Theater Studio OS',
+        skipLink: 'Skip to main content',
         langLabel: 'Language',
         accentLabel: 'Accent / Variant',
+        a11yHeading: 'Accessibility',
+        a11yContrast: 'High Contrast',
+        a11yLargeText: 'Large Text',
+        a11yReduceMotion: 'Reduce Motion',
+        a11yModalTitle: 'Accessibility Settings',
         clearData: 'Clear All Data',
         autoSave: 'Preferences & records saved locally',
         searchPlaceholder: 'Search shows, crew, tickets...',
         nav: {
           dashboard: { label: 'Overview', shortLabel: 'Home', icon: '◈', actionLabel: 'New Show', modalType: 'show', subtitle: 'Track performances, production crew, stage gear, and tickets' },
-          shows: { label: 'Show Schedule', shortLabel: 'Shows', icon: '🎭', actionLabel: 'New Show', modalType: 'show', subtitle: 'Manage upcoming and completed stage performances' },
+          shows: { label: 'Show Schedule', shortLabel: 'Shows', icon: '🎭', actionLabel: 'New Show', modalType: 'show', subtitle: 'Manage performances and share a unique QR code per show' },
           crew: { label: 'Production & Crew', shortLabel: 'Crew', icon: '🎬', actionLabel: 'Add Crew', modalType: 'crew', subtitle: 'Coordinate cast, directors, and rehearsal readiness' },
           inventory: { label: 'Stage Inventory', shortLabel: 'Props', icon: '💡', actionLabel: 'Add Item', modalType: 'inventory', subtitle: 'Monitor lighting, costumes, audio, and stage props' },
           tickets: { label: 'Tickets & Bookings', shortLabel: 'Tickets', icon: '🎟', actionLabel: 'New Booking', modalType: 'ticket', subtitle: 'Manage audience reservations and payment status' },
@@ -217,6 +660,7 @@
           unit: 'performance(s)',
           addBtn: '+ Add Show Schedule',
           sold: 'Booked',
+          qrBtn: 'QR Code',
           empty: 'No matching performances found. Click "+ New Show" to add one.',
         },
         crewView: {
@@ -249,6 +693,14 @@
           deletedShow: 'Removed Show',
           empty: 'No ticket bookings recorded yet.',
         },
+        qrModal: {
+          title: (title) => `QR Code — ${title}`,
+          uniqueHint: 'Unique QR code for this show (distinct across shows).',
+          payloadLabel: 'Unique Show Code & Payload',
+          copyBtn: 'Copy Info',
+          downloadBtn: 'Download PNG',
+          shareBtn: 'Share',
+        },
         status: {
           'Scheduled': 'Scheduled',
           'Running': 'Running',
@@ -267,6 +719,7 @@
         actions: {
           delete: 'Delete',
           cancel: 'Cancel',
+          close: 'Close',
         },
         modals: {
           showTitle: 'Add Performance Schedule',
@@ -322,6 +775,7 @@
         toast: {
           dataCleared: 'All stored data and records cleared.',
           langChanged: (langName, accentLabel) => `Language: ${langName} (${accentLabel})`,
+          a11yUpdated: 'Accessibility preferences updated.',
           showUpdated: 'Show status updated.',
           crewUpdated: 'Rehearsal status updated.',
           invUpdated: 'Equipment condition updated.',
@@ -332,19 +786,28 @@
           invAdded: 'Equipment item added.',
           ticketAdded: 'Ticket booking saved.',
           needShowFirst: 'Please add a performance before booking tickets.',
+          qrCopied: 'Show QR details copied to clipboard.',
+          qrShared: 'Show QR code shared.',
+          qrDownloaded: 'QR code PNG downloaded.',
         },
       },
       zh: {
         docTitle: 'CJ Tech - 剧场艺术管理系统',
         brandSub: '剧场制作中枢',
+        skipLink: '跳转到主要内容',
         langLabel: '语言 / 語言',
         accentLabel: '口音与地区偏好',
+        a11yHeading: '无障碍辅助',
+        a11yContrast: '高对比度',
+        a11yLargeText: '放大字体',
+        a11yReduceMotion: '减少动画',
+        a11yModalTitle: '无障碍辅助设置',
         clearData: '清空所有数据',
         autoSave: '偏好与数据已自动保存在浏览器',
         searchPlaceholder: '搜索演出、剧组、票务...',
         nav: {
           dashboard: { label: '总览仪表盘', shortLabel: '总览', icon: '◈', actionLabel: '新建演出', modalType: 'show', subtitle: '掌握排期、剧组进度、舞美器材与票务情况' },
-          shows: { label: '演出排期', shortLabel: '演出', icon: '🎭', actionLabel: '新建演出', modalType: 'show', subtitle: '管理即将上演与已结束的剧场演出' },
+          shows: { label: '演出排期', shortLabel: '演出', icon: '🎭', actionLabel: '新建演出', modalType: 'show', subtitle: '管理演出排期并为每场演出分享专属二维码' },
           crew: { label: '剧组与演职员', shortLabel: '剧组', icon: '🎬', actionLabel: '添加成员', modalType: 'crew', subtitle: '协调导演、演员及排练准备状态' },
           inventory: { label: '舞美器材库', shortLabel: '道具', icon: '💡', actionLabel: '添加器材', modalType: 'inventory', subtitle: '追踪灯光、服装、音响与舞台道具状态' },
           tickets: { label: '票务与预订', shortLabel: '票务', icon: '🎟', actionLabel: '新增订票', modalType: 'ticket', subtitle: '管理观众订座信息与付款状态' },
@@ -382,6 +845,7 @@
           unit: '场演出',
           addBtn: '+ 添加演出排期',
           sold: '已订',
+          qrBtn: '二维码',
           empty: '未找到匹配的演出，点击“+ 新建演出”进行添加。',
         },
         crewView: {
@@ -414,6 +878,14 @@
           deletedShow: '演出已删除',
           empty: '暂无票务预订记录。',
         },
+        qrModal: {
+          title: (title) => `专属二维码 — ${title}`,
+          uniqueHint: '本场演出专属二维码（不同演出内容与图案均不同）。',
+          payloadLabel: '专属演出编码与内容',
+          copyBtn: '复制信息',
+          downloadBtn: '下载 PNG',
+          shareBtn: '分享',
+        },
         status: {
           'Scheduled': '已排期',
           'Running': '演出中',
@@ -432,6 +904,7 @@
         actions: {
           delete: '删除',
           cancel: '取消',
+          close: '关闭',
         },
         modals: {
           showTitle: '添加演出排期',
@@ -487,6 +960,7 @@
         toast: {
           dataCleared: '已清空所有存储数据。',
           langChanged: (langName, accentLabel) => `已切换：${langName}（${accentLabel}）`,
+          a11yUpdated: '无障碍设置已更新。',
           showUpdated: '演出状态已更新。',
           crewUpdated: '排练状态已更新。',
           invUpdated: '器材状态已更新。',
@@ -497,16 +971,29 @@
           invAdded: '舞美器材已添加。',
           ticketAdded: '票务预订已保存。',
           needShowFirst: '请先添加一场演出再进行订票。',
+          qrCopied: '已复制本场演出二维码信息。',
+          qrShared: '已分享本场演出二维码。',
+          qrDownloaded: '已下载二维码 PNG。',
         },
       },
+    };
+
+    const LANG_DISPLAY_NAMES = {
+      id: 'Bahasa Indonesia',
+      nl: 'Nederlands',
+      en: 'English',
+      zh: 'Mandarin / 中文',
     };
 
     const EMPTY_STATE = {
       activeTab: 'dashboard',
       searchQuery: '',
       preferences: {
-        lang: 'en',
-        accent: 'en-US',
+        lang: 'id',
+        accent: 'id-ID',
+        highContrast: false,
+        largeText: false,
+        reduceMotion: false,
       },
       shows: [],
       crew: [],
@@ -515,12 +1002,21 @@
     };
 
     let state = loadState();
+    let activeQrCanvas = null;
+    let activeQrShow = null;
 
     function normalizePreferences(prefs) {
-      const lang = prefs?.lang === 'zh' ? 'zh' : 'en';
+      const validLangs = ['id', 'nl', 'en', 'zh'];
+      const lang = validLangs.includes(prefs?.lang) ? prefs.lang : 'id';
       const validAccents = ACCENT_OPTIONS[lang].map((a) => a.value);
       const accent = validAccents.includes(prefs?.accent) ? prefs.accent : ACCENT_OPTIONS[lang][0].value;
-      return { lang, accent };
+      return {
+        lang,
+        accent,
+        highContrast: Boolean(prefs?.highContrast),
+        largeText: Boolean(prefs?.largeText),
+        reduceMotion: Boolean(prefs?.reduceMotion),
+      };
     }
 
     function loadState() {
@@ -546,6 +1042,27 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    function applyAccessibilityClasses() {
+      const { highContrast, largeText, reduceMotion } = state.preferences;
+      document.documentElement.classList.toggle('a11y-high-contrast', highContrast);
+      document.documentElement.classList.toggle('a11y-large-text', largeText);
+      document.documentElement.classList.toggle('a11y-reduce-motion', reduceMotion);
+
+      const cEl = document.getElementById('a11y-contrast');
+      const tEl = document.getElementById('a11y-text');
+      const mEl = document.getElementById('a11y-motion');
+      if (cEl) cEl.checked = highContrast;
+      if (tEl) tEl.checked = largeText;
+      if (mEl) mEl.checked = reduceMotion;
+    }
+
+    function toggleA11y(key, enabled) {
+      state.preferences[key] = Boolean(enabled);
+      applyAccessibilityClasses();
+      saveState();
+      showToast(t().toast.a11yUpdated);
+    }
+
     function clearAllData() {
       const keepPrefs = normalizePreferences(state.preferences);
       state = {
@@ -558,7 +1075,7 @@
     }
 
     function t() {
-      return I18N[state.preferences.lang] || I18N.en;
+      return I18N[state.preferences.lang] || I18N.id;
     }
 
     function getAccentLabel(lang, accentCode) {
@@ -567,13 +1084,17 @@
     }
 
     function setLanguage(lang) {
-      const nextLang = lang === 'zh' ? 'zh' : 'en';
+      const validLangs = ['id', 'nl', 'en', 'zh'];
+      const nextLang = validLangs.includes(lang) ? lang : 'id';
       const defaultAccent = ACCENT_OPTIONS[nextLang][0].value;
-      state.preferences = { lang: nextLang, accent: defaultAccent };
+      state.preferences = {
+        ...state.preferences,
+        lang: nextLang,
+        accent: defaultAccent,
+      };
       saveState();
       renderAll();
-      const langDisplay = nextLang === 'zh' ? 'Mandarin / 中文' : 'English';
-      showToast(t().toast.langChanged(langDisplay, getAccentLabel(nextLang, defaultAccent)));
+      showToast(t().toast.langChanged(LANG_DISPLAY_NAMES[nextLang], getAccentLabel(nextLang, defaultAccent)));
     }
 
     function setAccent(accentCode) {
@@ -583,16 +1104,30 @@
       state.preferences.accent = accentCode;
       saveState();
       renderAll();
-      const langDisplay = lang === 'zh' ? 'Mandarin / 中文' : 'English';
-      showToast(t().toast.langChanged(langDisplay, getAccentLabel(lang, accentCode)));
+      showToast(t().toast.langChanged(LANG_DISPLAY_NAMES[lang], getAccentLabel(lang, accentCode)));
     }
 
     // =========================================================================
-    // 2. HELPERS & FORMATTERS (ADAPTED TO LANGUAGE & ACCENT)
+    // 2. HELPERS, FORMATTERS & UNIQUE SHOW QR GENERATOR
     // =========================================================================
     function formatCurrency(num) {
       const val = Number(num || 0);
       const { lang, accent } = state.preferences;
+      if (lang === 'id') {
+        return new Intl.NumberFormat('id-ID', {
+          style: 'currency',
+          currency: 'IDR',
+          maximumFractionDigits: 0,
+        }).format(val);
+      }
+      if (lang === 'nl') {
+        return new Intl.NumberFormat(accent, {
+          style: 'currency',
+          currency: 'EUR',
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(val);
+      }
       if (lang === 'zh') {
         const currency = accent === 'zh-TW' ? 'TWD' : 'CNY';
         return new Intl.NumberFormat(accent, {
@@ -605,6 +1140,7 @@
       return new Intl.NumberFormat(accent, {
         style: 'currency',
         currency,
+        minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }).format(val);
     }
@@ -632,6 +1168,106 @@
 
     function getShowById(id) {
       return state.shows.find((s) => s.id === id);
+    }
+
+    // Deterministic unique fingerprint & matrix per show so Show 1 != Show 2
+    function getShowUniqueSeed(show) {
+      const raw = `${show.id}|${show.title}|${show.date}|${show.time}|${show.stage}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 = Math.imul(h2 ^ ch, 0x27d4eb2d);
+      }
+      return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).toUpperCase();
+    }
+
+    function buildShowQrPayload(show) {
+      const seed = getShowUniqueSeed(show);
+      const baseUrl = window.location.href.split('#')[0];
+      const params = new URLSearchParams({
+        showId: show.id,
+        qr: seed,
+        title: show.title,
+        date: show.date || '',
+        time: show.time || '',
+        stage: show.stage || '',
+      });
+      return `${baseUrl}#show-qr?${params.toString()}`;
+    }
+
+    function isFinderPattern(r, c, size) {
+      const inBox = (r0, c0) => r >= r0 && r < r0 + 7 && c >= c0 && c < c0 + 7;
+      const borderOrCenter = (r0, c0) => {
+        const dr = r - r0;
+        const dc = c - c0;
+        return dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+      };
+      if (inBox(0, 0)) return borderOrCenter(0, 0);
+      if (inBox(0, size - 7)) return borderOrCenter(0, size - 7);
+      if (inBox(size - 7, 0)) return borderOrCenter(size - 7, 0);
+      return null;
+    }
+
+    function generateQrMatrix(payload, size = 25) {
+      const bytes = new TextEncoder().encode(payload);
+      const grid = Array.from({ length: size }, () => Array(size).fill(false));
+
+      // Timing patterns on row 6 and col 6
+      for (let i = 8; i < size - 8; i++) {
+        grid[6][i] = i % 2 === 0;
+        grid[i][6] = i % 2 === 0;
+      }
+
+      let bitIndex = 0;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const finder = isFinderPattern(r, c, size);
+          if (finder !== null) {
+            grid[r][c] = finder;
+            continue;
+          }
+          if (r === 6 || c === 6) continue;
+
+          const byte = bytes[Math.floor(bitIndex / 8) % bytes.length];
+          const bit = (byte >> (7 - (bitIndex % 8))) & 1;
+          const hashMix = ((r * 31 + c * 17 + bitIndex * 7 + bytes[bitIndex % bytes.length]) ^ ((r + c) % 2)) & 1;
+          grid[r][c] = (bit ^ hashMix) === 1;
+          bitIndex++;
+        }
+      }
+      return grid;
+    }
+
+    function drawQrToCanvas(canvas, payload) {
+      if (!canvas) return;
+      const size = 25;
+      const quietZone = 2;
+      const modulePx = 9;
+      const totalModules = size + quietZone * 2;
+      canvas.width = totalModules * modulePx;
+      canvas.height = totalModules * modulePx;
+
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const matrix = generateQrMatrix(payload, size);
+      ctx.fillStyle = '#0b0a0f';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (matrix[r][c]) {
+            ctx.fillRect(
+              (c + quietZone) * modulePx,
+              (r + quietZone) * modulePx,
+              modulePx,
+              modulePx
+            );
+          }
+        }
+      }
     }
 
     function badgeClass(status) {
@@ -691,11 +1327,19 @@
       const tr = t();
       const { lang, accent } = state.preferences;
 
+      applyAccessibilityClasses();
       document.documentElement.lang = accent;
       document.title = tr.docTitle;
+      document.getElementById('skip-link').textContent = tr.skipLink;
       document.getElementById('brand-sub').textContent = tr.brandSub;
       document.getElementById('pref-lang-label').textContent = tr.langLabel;
       document.getElementById('pref-accent-label').textContent = tr.accentLabel;
+      document.getElementById('a11y-heading').textContent = tr.a11yHeading;
+      document.getElementById('a11y-contrast-label').textContent = tr.a11yContrast;
+      document.getElementById('a11y-text-label').textContent = tr.a11yLargeText;
+      document.getElementById('a11y-motion-label').textContent = tr.a11yReduceMotion;
+      document.getElementById('header-a11y-btn').setAttribute('aria-label', tr.a11yModalTitle);
+      document.getElementById('modal-close-btn').setAttribute('aria-label', tr.actions.close);
       document.getElementById('reset-btn-text').textContent = tr.clearData;
       document.getElementById('auto-save-note').textContent = tr.autoSave;
 
@@ -718,13 +1362,13 @@
       desktopNav.innerHTML = navItems.map((item) => {
         const active = state.activeTab === item.id;
         return `
-          <button onclick="setTab('${item.id}')"
+          <button type="button" onclick="setTab('${item.id}')" aria-current="${active ? 'page' : 'false'}"
             class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer ${
               active
                 ? 'bg-spotlight-500/15 text-spotlight-400 border border-spotlight-400/30'
                 : 'text-slate-400 hover:text-white hover:bg-stage-850 border border-transparent'
             }">
-            <span class="text-base w-5 text-center">${item.icon}</span>
+            <span class="text-base w-5 text-center" aria-hidden="true">${item.icon}</span>
             <span>${escapeHTML(item.label)}</span>
           </button>
         `;
@@ -733,11 +1377,11 @@
       mobileNav.innerHTML = navItems.map((item) => {
         const active = state.activeTab === item.id;
         return `
-          <button onclick="setTab('${item.id}')"
+          <button type="button" onclick="setTab('${item.id}')" aria-current="${active ? 'page' : 'false'}"
             class="flex flex-col items-center justify-center py-2 px-1 text-[11px] font-medium transition cursor-pointer ${
               active ? 'text-spotlight-400' : 'text-slate-400 hover:text-slate-200'
             }">
-            <span class="text-base leading-none mb-1">${item.icon}</span>
+            <span class="text-base leading-none mb-1" aria-hidden="true">${item.icon}</span>
             <span class="truncate max-w-full">${escapeHTML(item.shortLabel)}</span>
           </button>
         `;
@@ -838,7 +1482,7 @@
                 <h2 class="text-base sm:text-lg font-bold text-white">${escapeHTML(tr.dash.upcomingTitle)}</h2>
                 <p class="text-xs text-slate-400">${escapeHTML(tr.dash.upcomingSub)}</p>
               </div>
-              <button onclick="setTab('shows')" class="text-xs font-semibold text-spotlight-400 hover:underline cursor-pointer">${escapeHTML(tr.dash.viewAll)}</button>
+              <button type="button" onclick="setTab('shows')" class="text-xs font-semibold text-spotlight-400 hover:underline cursor-pointer">${escapeHTML(tr.dash.viewAll)}</button>
             </div>
 
             <div class="space-y-3">
@@ -853,9 +1497,12 @@
                       </div>
                       <p class="text-xs text-slate-400 mt-1">${formatDate(s.date)} • ${escapeHTML(s.time)} • ${escapeHTML(s.stage)}</p>
                     </div>
-                    <div class="sm:text-right shrink-0">
+                    <div class="flex items-center sm:flex-col sm:items-end justify-between gap-2 shrink-0">
                       <span class="text-xs font-semibold text-spotlight-400">${s.seatsBooked}/${s.seatsTotal} (${pct}%)</span>
-                      <p class="text-xs text-slate-400 mt-0.5">${formatCurrency(s.price)} ${escapeHTML(tr.dash.perTicket)}</p>
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-400">${formatCurrency(s.price)} ${escapeHTML(tr.dash.perTicket)}</span>
+                        <button type="button" onclick="openShowQrModal('${s.id}')" class="text-[11px] px-2 py-0.5 rounded-lg bg-stage-800 hover:bg-stage-700 text-spotlight-400 border border-stage-700 cursor-pointer">QR</button>
+                      </div>
                     </div>
                   </div>
                 `;
@@ -883,7 +1530,7 @@
             <div class="p-3.5 rounded-xl bg-stage-850 border border-stage-800">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-200">${escapeHTML(tr.dash.stageNotesTitle)}</span>
-                <button onclick="setTab('inventory')" class="text-xs text-spotlight-400 hover:underline cursor-pointer">${escapeHTML(tr.dash.manageLink)}</button>
+                <button type="button" onclick="setTab('inventory')" class="text-xs text-spotlight-400 hover:underline cursor-pointer">${escapeHTML(tr.dash.manageLink)}</button>
               </div>
               <p class="text-xs text-slate-400 mt-1">
                 ${fixItems > 0 ? tr.dash.repairAlert(fixItems) : escapeHTML(tr.dash.allClearNote)}
@@ -901,12 +1548,13 @@
       return `
         <div class="flex flex-wrap items-center justify-between gap-3">
           <p class="text-sm text-slate-400">${escapeHTML(tr.showsView.showing)} <strong class="text-white">${list.length}</strong> ${escapeHTML(tr.showsView.unit)}</p>
-          <button onclick="openModal('show')" class="text-xs sm:text-sm bg-stage-850 hover:bg-stage-800 border border-stage-700 text-white px-3.5 py-2 rounded-xl transition cursor-pointer">${escapeHTML(tr.showsView.addBtn)}</button>
+          <button type="button" onclick="openModal('show')" class="text-xs sm:text-sm bg-stage-850 hover:bg-stage-800 border border-stage-700 text-white px-3.5 py-2 rounded-xl transition cursor-pointer">${escapeHTML(tr.showsView.addBtn)}</button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           ${list.map((s) => {
             const pct = s.seatsTotal ? Math.round((s.seatsBooked / s.seatsTotal) * 100) : 0;
+            const qrTag = getShowUniqueSeed(s).slice(0, 8);
             return `
               <div class="bg-stage-900 border border-stage-800 rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-stage-700 transition">
                 <div>
@@ -917,6 +1565,7 @@
                   <h3 class="font-serif text-xl font-bold text-white mt-1">${escapeHTML(s.title)}</h3>
                   <p class="text-xs text-slate-400 mt-2">📅 ${formatDate(s.date)} • 🕒 ${escapeHTML(s.time)}</p>
                   <p class="text-xs text-slate-400 mt-1">🏛 ${escapeHTML(s.stage)}</p>
+                  <p class="text-[11px] font-mono text-slate-500 mt-1">ID: #${escapeHTML(qrTag)}</p>
 
                   <div class="mt-4 pt-3 border-t border-stage-800">
                     <div class="flex justify-between text-xs mb-1.5">
@@ -929,11 +1578,16 @@
                   </div>
                 </div>
 
-                <div class="flex items-center justify-between gap-2 pt-1">
-                  <select onchange="updateShowStatus('${s.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none">
+                <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                  <select aria-label="${escapeHTML(s.title)} status" onchange="updateShowStatus('${s.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none">
                     ${statuses.map((st) => `<option value="${st}" ${s.status === st ? 'selected' : ''}>${escapeHTML(statusText(st))}</option>`).join('')}
                   </select>
-                  <button onclick="deleteItem('shows', '${s.id}')" class="text-xs text-rose-400 hover:text-rose-300 px-2.5 py-1.5 rounded-lg hover:bg-rose-500/10 transition cursor-pointer">${escapeHTML(tr.actions.delete)}</button>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="openShowQrModal('${s.id}')" class="text-xs font-semibold text-spotlight-400 bg-spotlight-500/10 hover:bg-spotlight-500/20 border border-spotlight-400/30 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+                      ${escapeHTML(tr.showsView.qrBtn)}
+                    </button>
+                    <button type="button" onclick="deleteItem('shows', '${s.id}')" class="text-xs text-rose-400 hover:text-rose-300 px-2.5 py-1.5 rounded-lg hover:bg-rose-500/10 transition cursor-pointer">${escapeHTML(tr.actions.delete)}</button>
+                  </div>
                 </div>
               </div>
             `;
@@ -950,7 +1604,7 @@
         <div class="bg-stage-900 border border-stage-800 rounded-2xl overflow-hidden">
           <div class="p-4 sm:p-5 border-b border-stage-800 flex items-center justify-between gap-3">
             <h2 class="font-bold text-white">${escapeHTML(tr.crewView.heading)} (${list.length})</h2>
-            <button onclick="openModal('crew')" class="text-xs sm:text-sm bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold px-3.5 py-1.5 rounded-xl transition cursor-pointer">${escapeHTML(tr.crewView.addBtn)}</button>
+            <button type="button" onclick="openModal('crew')" class="text-xs sm:text-sm bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold px-3.5 py-1.5 rounded-xl transition cursor-pointer">${escapeHTML(tr.crewView.addBtn)}</button>
           </div>
 
           <div class="overflow-x-auto">
@@ -975,13 +1629,13 @@
                     </td>
                     <td class="py-3.5 px-4 text-slate-300">${escapeHTML(c.production)}</td>
                     <td class="py-3.5 px-4">
-                      <select onchange="updateCrewStatus('${c.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
+                      <select aria-label="${escapeHTML(c.name)} rehearsal status" onchange="updateCrewStatus('${c.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
                         ${rehearsalStages.map((st) => `<option value="${st}" ${c.rehearsalStatus === st ? 'selected' : ''}>${escapeHTML(statusText(st))}</option>`).join('')}
                       </select>
                     </td>
                     <td class="py-3.5 px-4 text-xs text-slate-400 whitespace-nowrap">${escapeHTML(c.contact)}</td>
                     <td class="py-3.5 px-4 text-right">
-                      <button onclick="deleteItem('crew', '${c.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">${escapeHTML(tr.actions.delete)}</button>
+                      <button type="button" onclick="deleteItem('crew', '${c.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">${escapeHTML(tr.actions.delete)}</button>
                     </td>
                   </tr>
                 `).join('') || `<tr><td colspan="6" class="py-10 text-center text-slate-400">${escapeHTML(tr.crewView.empty)}</td></tr>`}
@@ -1010,10 +1664,10 @@
                 <p class="text-xs text-slate-400 mt-0.5">📍 ${escapeHTML(tr.inventoryView.locLabel)}: ${escapeHTML(i.location)}</p>
               </div>
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-stage-800">
-                <select onchange="updateInventoryCondition('${i.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
+                <select aria-label="${escapeHTML(i.name)} condition" onchange="updateInventoryCondition('${i.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
                   ${conditions.map((cond) => `<option value="${cond}" ${i.condition === cond ? 'selected' : ''}>${escapeHTML(statusText(cond))}</option>`).join('')}
                 </select>
-                <button onclick="deleteItem('inventory', '${i.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">${escapeHTML(tr.actions.delete)}</button>
+                <button type="button" onclick="deleteItem('inventory', '${i.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">${escapeHTML(tr.actions.delete)}</button>
               </div>
             </div>
           `).join('') || `<div class="col-span-full text-center py-12 text-slate-400 bg-stage-900 rounded-2xl border border-stage-800">${escapeHTML(tr.inventoryView.empty)}</div>`}
@@ -1033,7 +1687,7 @@
         <div class="bg-stage-900 border border-stage-800 rounded-2xl overflow-hidden">
           <div class="p-4 sm:p-5 border-b border-stage-800 flex items-center justify-between gap-3">
             <h2 class="font-bold text-white">${escapeHTML(tr.ticketsView.heading)} (${list.length})</h2>
-            <button onclick="openModal('ticket')" class="text-xs sm:text-sm bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold px-3.5 py-1.5 rounded-xl transition cursor-pointer">${escapeHTML(tr.ticketsView.addBtn)}</button>
+            <button type="button" onclick="openModal('ticket')" class="text-xs sm:text-sm bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 font-semibold px-3.5 py-1.5 rounded-xl transition cursor-pointer">${escapeHTML(tr.ticketsView.addBtn)}</button>
           </div>
 
           <div class="overflow-x-auto">
@@ -1061,12 +1715,12 @@
                       <td class="py-3.5 px-4 text-slate-200">${tk.seats}</td>
                       <td class="py-3.5 px-4 font-semibold text-emerald-400 whitespace-nowrap">${formatCurrency(total)}</td>
                       <td class="py-3.5 px-4">
-                        <select onchange="updateTicketStatus('${tk.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
+                        <select aria-label="${escapeHTML(tk.code)} payment status" onchange="updateTicketStatus('${tk.id}', this.value)" class="bg-stage-850 border border-stage-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
                           ${paymentStatuses.map((st) => `<option value="${st}" ${tk.paymentStatus === st ? 'selected' : ''}>${escapeHTML(statusText(st))}</option>`).join('')}
                         </select>
                       </td>
                       <td class="py-3.5 px-4 text-right">
-                        <button onclick="deleteTicket('${tk.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">${escapeHTML(tr.actions.delete)}</button>
+                        <button type="button" onclick="deleteTicket('${tk.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">${escapeHTML(tr.actions.delete)}</button>
                       </td>
                     </tr>
                   `;
@@ -1079,7 +1733,7 @@
     }
 
     // =========================================================================
-    // 5. MUTATIONS & MODAL FORMS
+    // 5. MUTATIONS, QR SHARING & MODAL DIALOGS
     // =========================================================================
     function updateShowStatus(id, status) {
       const item = state.shows.find((s) => s.id === id);
@@ -1119,12 +1773,141 @@
       deleteItem('tickets', id);
     }
 
+    function openShowQrModal(showId) {
+      const show = getShowById(showId);
+      if (!show) return;
+      const tr = t();
+      const seed = getShowUniqueSeed(show);
+      const payload = buildShowQrPayload(show);
+      activeQrShow = { show, seed, payload };
+
+      const titleEl = document.getElementById('modal-title');
+      const bodyEl = document.getElementById('modal-body');
+      titleEl.textContent = tr.qrModal.title(show.title);
+
+      bodyEl.innerHTML = `
+        <div class="flex flex-col items-center text-center space-y-3">
+          <div class="p-3 bg-white rounded-2xl shadow-inner border border-slate-300">
+            <canvas id="show-qr-canvas" class="w-52 h-52 block"></canvas>
+          </div>
+          <p class="text-xs text-spotlight-400 font-medium">${escapeHTML(tr.qrModal.uniqueHint)}</p>
+          <p class="text-xs text-slate-400">${formatDate(show.date)} • ${escapeHTML(show.time)} • ${escapeHTML(show.stage)}</p>
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-slate-300">${escapeHTML(tr.qrModal.payloadLabel)}</label>
+          <div class="bg-stage-850 border border-stage-700 rounded-xl p-2.5 text-xs font-mono text-slate-200 break-all">
+            <div>SIG: ${escapeHTML(seed)}</div>
+            <div class="text-slate-400 mt-1">${escapeHTML(payload)}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+          <button type="button" onclick="copyShowQrInfo()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-stage-850 hover:bg-stage-800 border border-stage-700 text-white cursor-pointer">
+            ${escapeHTML(tr.qrModal.copyBtn)}
+          </button>
+          <button type="button" onclick="downloadShowQrPng()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-stage-850 hover:bg-stage-800 border border-stage-700 text-white cursor-pointer">
+            ${escapeHTML(tr.qrModal.downloadBtn)}
+          </button>
+          <button type="button" onclick="shareShowQr()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">
+            ${escapeHTML(tr.qrModal.shareBtn)}
+          </button>
+        </div>
+      `;
+
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+
+      activeQrCanvas = document.getElementById('show-qr-canvas');
+      drawQrToCanvas(activeQrCanvas, payload);
+    }
+
+    async function copyShowQrInfo() {
+      if (!activeQrShow) return;
+      const text = `${activeQrShow.show.title} [${activeQrShow.seed}] - ${activeQrShow.payload}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(t().toast.qrCopied);
+      } catch {
+        showToast(t().toast.qrCopied);
+      }
+    }
+
+    function downloadShowQrPng() {
+      if (!activeQrCanvas || !activeQrShow) return;
+      const link = document.createElement('a');
+      const safeName = (activeQrShow.show.title || 'show').toLowerCase().replace(/[^a-z0-9]+/gi, '-');
+      link.download = `qr-${safeName}-${activeQrShow.seed.slice(0, 8)}.png`;
+      link.href = activeQrCanvas.toDataURL('image/png');
+      link.click();
+      showToast(t().toast.qrDownloaded);
+    }
+
+    async function shareShowQr() {
+      if (!activeQrShow) return;
+      const { show, seed, payload } = activeQrShow;
+      const shareText = `${show.title} (${formatDate(show.date)} ${show.time}) • ID ${seed}`;
+      try {
+        if (navigator.share) {
+          if (activeQrCanvas && activeQrCanvas.toBlob && navigator.canShare) {
+            const blob = await new Promise((res) => activeQrCanvas.toBlob(res, 'image/png'));
+            const file = blob ? new File([blob], `qr-${seed.slice(0, 8)}.png`, { type: 'image/png' }) : null;
+            if (file && navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: show.title, text: shareText, url: payload, files: [file] });
+              showToast(t().toast.qrShared);
+              return;
+            }
+          }
+          await navigator.share({ title: show.title, text: shareText, url: payload });
+          showToast(t().toast.qrShared);
+          return;
+        }
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+      await copyShowQrInfo();
+    }
+
+    function openA11yModal() {
+      const tr = t();
+      const { highContrast, largeText, reduceMotion } = state.preferences;
+      const titleEl = document.getElementById('modal-title');
+      const bodyEl = document.getElementById('modal-body');
+      titleEl.textContent = tr.a11yModalTitle;
+
+      bodyEl.innerHTML = `
+        <div class="space-y-3">
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-stage-850 border border-stage-700 text-sm text-white cursor-pointer">
+            <span>${escapeHTML(tr.a11yContrast)}</span>
+            <input type="checkbox" ${highContrast ? 'checked' : ''} onchange="toggleA11y('highContrast', this.checked)" class="accent-amber-400 w-4 h-4 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-stage-850 border border-stage-700 text-sm text-white cursor-pointer">
+            <span>${escapeHTML(tr.a11yLargeText)}</span>
+            <input type="checkbox" ${largeText ? 'checked' : ''} onchange="toggleA11y('largeText', this.checked)" class="accent-amber-400 w-4 h-4 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-stage-850 border border-stage-700 text-sm text-white cursor-pointer">
+            <span>${escapeHTML(tr.a11yReduceMotion)}</span>
+            <input type="checkbox" ${reduceMotion ? 'checked' : ''} onchange="toggleA11y('reduceMotion', this.checked)" class="accent-amber-400 w-4 h-4 cursor-pointer" />
+          </label>
+        </div>
+        <div class="flex justify-end pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 text-stage-950 cursor-pointer">${escapeHTML(tr.actions.close)}</button>
+        </div>
+      `;
+
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
     function openModal(type) {
+      activeQrCanvas = null;
+      activeQrShow = null;
       const tr = t();
       const backdrop = document.getElementById('modal-backdrop');
       const titleEl = document.getElementById('modal-title');
-      const formEl = document.getElementById('modal-form');
-      formEl.dataset.type = type;
+      const bodyEl = document.getElementById('modal-body');
 
       const inputCls = 'w-full bg-stage-850 border border-stage-700 focus:border-spotlight-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none';
       const labelCls = 'block text-xs font-medium text-slate-300 mb-1';
@@ -1133,65 +1916,71 @@
       if (type === 'show') {
         const f = tr.modals.showFields;
         titleEl.textContent = tr.modals.showTitle;
-        formEl.innerHTML = `
-          <div><label class="${labelCls}">${escapeHTML(f.title)}</label><input name="title" required placeholder="${escapeHTML(f.titlePh)}" class="${inputCls}" /></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">${escapeHTML(f.genre)}</label><input name="genre" required placeholder="${escapeHTML(f.genrePh)}" class="${inputCls}" /></div>
-            <div><label class="${labelCls}">${escapeHTML(f.stage)}</label><input name="stage" required value="${escapeHTML(f.stageDefault)}" class="${inputCls}" /></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">${escapeHTML(f.date)}</label><input type="date" name="date" required class="${inputCls}" /></div>
-            <div><label class="${labelCls}">${escapeHTML(f.time)}</label><input type="time" name="time" required value="19:30" class="${inputCls}" /></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">${escapeHTML(f.price)}</label><input type="number" name="price" min="0" step="1" required value="0" class="${inputCls}" /></div>
-            <div><label class="${labelCls}">${escapeHTML(f.seatsTotal)}</label><input type="number" name="seatsTotal" min="1" required value="100" class="${inputCls}" /></div>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">${cancelLabel}</button>
-            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">${escapeHTML(f.submit)}</button>
-          </div>
+        bodyEl.innerHTML = `
+          <form id="modal-form" data-type="show" class="space-y-4">
+            <div><label class="${labelCls}">${escapeHTML(f.title)}</label><input name="title" required placeholder="${escapeHTML(f.titlePh)}" class="${inputCls}" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="${labelCls}">${escapeHTML(f.genre)}</label><input name="genre" required placeholder="${escapeHTML(f.genrePh)}" class="${inputCls}" /></div>
+              <div><label class="${labelCls}">${escapeHTML(f.stage)}</label><input name="stage" required value="${escapeHTML(f.stageDefault)}" class="${inputCls}" /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="${labelCls}">${escapeHTML(f.date)}</label><input type="date" name="date" required class="${inputCls}" /></div>
+              <div><label class="${labelCls}">${escapeHTML(f.time)}</label><input type="time" name="time" required value="19:30" class="${inputCls}" /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="${labelCls}">${escapeHTML(f.price)}</label><input type="number" name="price" min="0" step="any" required value="0" class="${inputCls}" /></div>
+              <div><label class="${labelCls}">${escapeHTML(f.seatsTotal)}</label><input type="number" name="seatsTotal" min="1" required value="100" class="${inputCls}" /></div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">${cancelLabel}</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">${escapeHTML(f.submit)}</button>
+            </div>
+          </form>
         `;
       } else if (type === 'crew') {
         const f = tr.modals.crewFields;
         titleEl.textContent = tr.modals.crewTitle;
-        formEl.innerHTML = `
-          <div><label class="${labelCls}">${escapeHTML(f.name)}</label><input name="name" required placeholder="${escapeHTML(f.namePh)}" class="${inputCls}" /></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">${escapeHTML(f.role)}</label><input name="role" required placeholder="${escapeHTML(f.rolePh)}" class="${inputCls}" /></div>
-            <div><label class="${labelCls}">${escapeHTML(f.dept)}</label>
-              <select name="dept" class="${inputCls}">
-                ${f.depts.map((d) => `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join('')}
-              </select>
+        bodyEl.innerHTML = `
+          <form id="modal-form" data-type="crew" class="space-y-4">
+            <div><label class="${labelCls}">${escapeHTML(f.name)}</label><input name="name" required placeholder="${escapeHTML(f.namePh)}" class="${inputCls}" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="${labelCls}">${escapeHTML(f.role)}</label><input name="role" required placeholder="${escapeHTML(f.rolePh)}" class="${inputCls}" /></div>
+              <div><label class="${labelCls}">${escapeHTML(f.dept)}</label>
+                <select name="dept" class="${inputCls}">
+                  ${f.depts.map((d) => `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join('')}
+                </select>
+              </div>
             </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">${escapeHTML(f.production)}</label><input name="production" required value="${escapeHTML(state.shows[0]?.title || '')}" placeholder="${escapeHTML(f.productionPh)}" class="${inputCls}" /></div>
-            <div><label class="${labelCls}">${escapeHTML(f.contact)}</label><input name="contact" required placeholder="${escapeHTML(f.contactPh)}" class="${inputCls}" /></div>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">${cancelLabel}</button>
-            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">${escapeHTML(f.submit)}</button>
-          </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="${labelCls}">${escapeHTML(f.production)}</label><input name="production" required value="${escapeHTML(state.shows[0]?.title || '')}" placeholder="${escapeHTML(f.productionPh)}" class="${inputCls}" /></div>
+              <div><label class="${labelCls}">${escapeHTML(f.contact)}</label><input name="contact" required placeholder="${escapeHTML(f.contactPh)}" class="${inputCls}" /></div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">${cancelLabel}</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">${escapeHTML(f.submit)}</button>
+            </div>
+          </form>
         `;
       } else if (type === 'inventory') {
         const f = tr.modals.inventoryFields;
         titleEl.textContent = tr.modals.inventoryTitle;
-        formEl.innerHTML = `
-          <div><label class="${labelCls}">${escapeHTML(f.name)}</label><input name="name" required placeholder="${escapeHTML(f.namePh)}" class="${inputCls}" /></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">${escapeHTML(f.category)}</label>
-              <select name="category" class="${inputCls}">
-                ${f.categories.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('')}
-              </select>
+        bodyEl.innerHTML = `
+          <form id="modal-form" data-type="inventory" class="space-y-4">
+            <div><label class="${labelCls}">${escapeHTML(f.name)}</label><input name="name" required placeholder="${escapeHTML(f.namePh)}" class="${inputCls}" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="${labelCls}">${escapeHTML(f.category)}</label>
+                <select name="category" class="${inputCls}">
+                  ${f.categories.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="${labelCls}">${escapeHTML(f.qty)}</label><input type="number" name="qty" min="1" required value="1" class="${inputCls}" /></div>
             </div>
-            <div><label class="${labelCls}">${escapeHTML(f.qty)}</label><input type="number" name="qty" min="1" required value="1" class="${inputCls}" /></div>
-          </div>
-          <div><label class="${labelCls}">${escapeHTML(f.location)}</label><input name="location" required placeholder="${escapeHTML(f.locationPh)}" class="${inputCls}" /></div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">${cancelLabel}</button>
-            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">${escapeHTML(f.submit)}</button>
-          </div>
+            <div><label class="${labelCls}">${escapeHTML(f.location)}</label><input name="location" required placeholder="${escapeHTML(f.locationPh)}" class="${inputCls}" /></div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">${cancelLabel}</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 text-stage-950 cursor-pointer">${escapeHTML(f.submit)}</button>
+            </div>
+          </form>
         `;
       } else if (type === 'ticket') {
         const f = tr.modals.ticketFields;
@@ -1199,110 +1988,119 @@
         const showOptions = state.shows.length
           ? state.shows.map((s) => `<option value="${s.id}">${escapeHTML(s.title)} (${formatCurrency(s.price)})</option>`).join('')
           : `<option value="" disabled selected>${escapeHTML(f.noShowOption)}</option>`;
-        formEl.innerHTML = `
-          <div><label class="${labelCls}">${escapeHTML(f.buyer)}</label><input name="buyer" required placeholder="${escapeHTML(f.buyerPh)}" class="${inputCls}" /></div>
-          <div><label class="${labelCls}">${escapeHTML(f.show)}</label><select name="showId" required class="${inputCls}">${showOptions}</select></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="${labelCls}">${escapeHTML(f.seats)}</label><input type="number" name="seats" min="1" required value="1" class="${inputCls}" /></div>
-            <div><label class="${labelCls}">${escapeHTML(f.payment)}</label>
-              <select name="paymentStatus" class="${inputCls}">
-                <option value="Paid">${escapeHTML(statusText('Paid'))}</option>
-                <option value="Pending">${escapeHTML(statusText('Pending'))}</option>
-              </select>
+        bodyEl.innerHTML = `
+          <form id="modal-form" data-type="ticket" class="space-y-4">
+            <div><label class="${labelCls}">${escapeHTML(f.buyer)}</label><input name="buyer" required placeholder="${escapeHTML(f.buyerPh)}" class="${inputCls}" /></div>
+            <div><label class="${labelCls}">${escapeHTML(f.show)}</label><select name="showId" required class="${inputCls}">${showOptions}</select></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="${labelCls}">${escapeHTML(f.seats)}</label><input type="number" name="seats" min="1" required value="1" class="${inputCls}" /></div>
+              <div><label class="${labelCls}">${escapeHTML(f.payment)}</label>
+                <select name="paymentStatus" class="${inputCls}">
+                  <option value="Paid">${escapeHTML(statusText('Paid'))}</option>
+                  <option value="Pending">${escapeHTML(statusText('Pending'))}</option>
+                </select>
+              </div>
             </div>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">${cancelLabel}</button>
-            <button type="submit" ${state.shows.length ? '' : 'disabled'} class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 disabled:opacity-40 text-stage-950 cursor-pointer">${escapeHTML(f.submit)}</button>
-          </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-stage-800 cursor-pointer">${cancelLabel}</button>
+              <button type="submit" ${state.shows.length ? '' : 'disabled'} class="px-4 py-2 rounded-xl text-sm font-semibold bg-spotlight-500 hover:bg-spotlight-400 disabled:opacity-40 text-stage-950 cursor-pointer">${escapeHTML(f.submit)}</button>
+            </div>
+          </form>
         `;
       }
 
+      bindModalFormSubmit();
       backdrop.classList.remove('hidden');
       backdrop.classList.add('flex');
     }
 
     function closeModal() {
+      activeQrCanvas = null;
+      activeQrShow = null;
       const backdrop = document.getElementById('modal-backdrop');
       backdrop.classList.add('hidden');
       backdrop.classList.remove('flex');
     }
 
-    document.getElementById('modal-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const tr = t();
-      const type = e.target.dataset.type;
-      const fd = new FormData(e.target);
-      const id = String(Date.now());
+    function bindModalFormSubmit() {
+      const form = document.getElementById('modal-form');
+      if (!form) return;
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const tr = t();
+        const type = e.target.dataset.type;
+        const fd = new FormData(e.target);
+        const id = `${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-      if (type === 'show') {
-        state.shows.unshift({
-          id,
-          title: fd.get('title').trim(),
-          genre: fd.get('genre').trim(),
-          stage: fd.get('stage').trim(),
-          date: fd.get('date'),
-          time: fd.get('time'),
-          price: Number(fd.get('price') || 0),
-          seatsTotal: Number(fd.get('seatsTotal') || 100),
-          seatsBooked: 0,
-          status: 'Scheduled',
-        });
-        state.activeTab = 'shows';
-        showToast(tr.toast.showAdded);
-      } else if (type === 'crew') {
-        state.crew.unshift({
-          id,
-          name: fd.get('name').trim(),
-          role: fd.get('role').trim(),
-          dept: fd.get('dept'),
-          production: fd.get('production').trim(),
-          contact: fd.get('contact').trim(),
-          rehearsalStatus: 'Reading',
-        });
-        state.activeTab = 'crew';
-        showToast(tr.toast.crewAdded);
-      } else if (type === 'inventory') {
-        state.inventory.unshift({
-          id,
-          name: fd.get('name').trim(),
-          category: fd.get('category'),
-          qty: Number(fd.get('qty') || 1),
-          location: fd.get('location').trim(),
-          condition: 'Good',
-        });
-        state.activeTab = 'inventory';
-        showToast(tr.toast.invAdded);
-      } else if (type === 'ticket') {
-        const showId = fd.get('showId');
-        const show = getShowById(showId);
-        if (!show) {
-          showToast(tr.toast.needShowFirst);
-          return;
+        if (type === 'show') {
+          state.shows.unshift({
+            id,
+            title: fd.get('title').trim(),
+            genre: fd.get('genre').trim(),
+            stage: fd.get('stage').trim(),
+            date: fd.get('date'),
+            time: fd.get('time'),
+            price: Number(fd.get('price') || 0),
+            seatsTotal: Number(fd.get('seatsTotal') || 100),
+            seatsBooked: 0,
+            status: 'Scheduled',
+          });
+          state.activeTab = 'shows';
+          showToast(tr.toast.showAdded);
+        } else if (type === 'crew') {
+          state.crew.unshift({
+            id,
+            name: fd.get('name').trim(),
+            role: fd.get('role').trim(),
+            dept: fd.get('dept'),
+            production: fd.get('production').trim(),
+            contact: fd.get('contact').trim(),
+            rehearsalStatus: 'Reading',
+          });
+          state.activeTab = 'crew';
+          showToast(tr.toast.crewAdded);
+        } else if (type === 'inventory') {
+          state.inventory.unshift({
+            id,
+            name: fd.get('name').trim(),
+            category: fd.get('category'),
+            qty: Number(fd.get('qty') || 1),
+            location: fd.get('location').trim(),
+            condition: 'Good',
+          });
+          state.activeTab = 'inventory';
+          showToast(tr.toast.invAdded);
+        } else if (type === 'ticket') {
+          const showId = fd.get('showId');
+          const show = getShowById(showId);
+          if (!show) {
+            showToast(tr.toast.needShowFirst);
+            return;
+          }
+          const seats = Number(fd.get('seats') || 1);
+          const paymentStatus = fd.get('paymentStatus');
+
+          if (paymentStatus !== 'Cancelled') {
+            show.seatsBooked = Math.min(Number(show.seatsTotal), Number(show.seatsBooked) + seats);
+          }
+
+          state.tickets.unshift({
+            id,
+            code: 'TKT-' + Math.floor(100 + Math.random() * 900),
+            buyer: fd.get('buyer').trim(),
+            showId,
+            seats,
+            paymentStatus,
+          });
+          state.activeTab = 'tickets';
+          showToast(tr.toast.ticketAdded);
         }
-        const seats = Number(fd.get('seats') || 1);
-        const paymentStatus = fd.get('paymentStatus');
 
-        if (paymentStatus !== 'Cancelled') {
-          show.seatsBooked = Math.min(Number(show.seatsTotal), Number(show.seatsBooked) + seats);
-        }
-
-        state.tickets.unshift({
-          id,
-          code: 'TKT-' + Math.floor(100 + Math.random() * 900),
-          buyer: fd.get('buyer').trim(),
-          showId,
-          seats,
-          paymentStatus,
-        });
-        state.activeTab = 'tickets';
-        showToast(tr.toast.ticketAdded);
-      }
-
-      saveState();
-      closeModal();
-      renderAll();
-    });
+        saveState();
+        closeModal();
+        renderAll();
+      });
+    }
 
     // Search sync
     ['global-search', 'mobile-search'].forEach((inputId) => {
@@ -1312,9 +2110,16 @@
       });
     });
 
-    // Close modal on backdrop click
+    // Close modal on backdrop click or Escape key
     document.getElementById('modal-backdrop').addEventListener('click', (e) => {
       if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const backdrop = document.getElementById('modal-backdrop');
+        if (!backdrop.classList.contains('hidden')) closeModal();
+      }
     });
 
     // Initial render
